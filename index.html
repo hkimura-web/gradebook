@@ -237,29 +237,32 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');return R}
 const GHK='kanten_gh';
-const ghc=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
-const ghSet=o=>{try{localStorage.setItem(GHK,JSON.stringify({...ghc(),...o}))}catch(e){}};
+const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
+const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
+const ghSet=o=>{try{localStorage.setItem(GHK,JSON.stringify({...ghRaw(),...o}))}catch(e){}};
+const ghSync=()=>{try{document.querySelectorAll('[data-gh]').forEach(e=>ghSet({[e.dataset.gh]:String(e.value||'').trim()}))}catch(e){}};
+const ghMiss=c=>[['repo','リポジトリ'],['path','ファイルの場所'],['token','トークン']].filter(([k])=>!c[k]).map(x=>x[1]);
 const ghDirty=()=>{try{return localStorage.getItem('kanten_gh_dirty')==='1'}catch(e){return false}};
 const ghClean=()=>{try{localStorage.removeItem('kanten_gh_dirty')}catch(e){}};
 const b64e=s=>{const b=new TextEncoder().encode(s);let a='';for(let i=0;i<b.length;i+=0x8000)a+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(a)};
 const b64d=s=>{const a=atob(s.replace(/\s/g,'')),b=new Uint8Array(a.length);for(let i=0;i<a.length;i++)b[i]=a.charCodeAt(i);return new TextDecoder().decode(b)};
 const ghOK=c=>c.repo&&c.path&&c.token;
 const ghURL=c=>`https://api.github.com/repos/${c.repo.trim()}/contents/${c.path.trim().split('/').map(encodeURIComponent).join('/')}`;
-const ghH=(c,raw)=>({Authorization:'Bearer '+c.token.trim(),Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+const ghH=(c,raw)=>({Authorization:'Bearer '+c.token.trim(),Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'});
 const ghErr=e=>{const m=String(e&&e.message||e);return /Failed to fetch|NetworkError|Load failed/i.test(m)?'GitHubに接続できません。Claude上のページからは接続できないため、ご自身のGitHubに置いたページで使ってください（ネットワークの接続も確認してください）。':'GitHubとの通信に失敗しました（'+m+'）'};
 async function ghMeta(c){const r=await fetch(ghURL(c)+'?ref='+encodeURIComponent(c.branch||'main'),{headers:ghH(c),cache:'no-store'});
  if(r.status===404)return{none:true};if(r.status===401||r.status===403)throw new Error('トークンが正しくないか、権限がありません（'+r.status+'）');if(!r.ok)throw new Error('GitHubの応答エラー（'+r.status+'）');return r.json()}
-async function ghStatus(){const c=ghc();if(!ghOK(c)){SYN={s:'none'};return synR()}
+async function ghStatus(){ghSync();const c=ghc();if(!ghOK(c)){SYN={s:'none'};return synR()}
  try{const m=await ghMeta(c);SYN=m.none?{s:'dirty',note:'GitHubにはまだ保存されていません'}:m.sha===c.sha?{s:ghDirty()?'dirty':'ok'}:{s:'new',note:'GitHubに、このPCにないデータがあります'}}catch(e){SYN={s:'err',note:ghErr(e)}}synR()}
 let SYN={s:'none'},GHARM=0;
 function synR(){const b=$('#syn');if(!b)return;const t={none:['同期: 未設定',''],ok:['同期済み','ok'],dirty:['未保存の変更あり（GitHubに保存）','dirty'],new:['GitHubに新しいデータあり（読み込み）','new'],err:['同期: 接続できません','']}[SYN.s]||['',''];b.textContent=t[0];b.className='chip syn '+t[1]}
-async function ghSave(){const c=ghc();if(!ghOK(c))return msg('先に、リポジトリ・ファイル・トークンを設定してください。');msg('GitHubに保存しています…');
+async function ghSave(){ghSync();const c=ghc();if(!ghOK(c))return msg('未入力の項目があります: '+ghMiss(c).join('、')+'。「GitHub同期」のタブで入力してください。');msg('GitHubに保存しています…');
  try{const m=await ghMeta(c);if(!m.none&&m.sha!==c.sha)return msg('GitHubのデータが、このPCが最後に読み込んだ後に更新されています。上書きを防ぐため、保存しませんでした。先に「GitHubから読み込む」を行ってください（このPCの変更は、「バックアップ保存」で残せます）。');
   const at=new Date().toISOString(),pc=c.pc||'PC';const body={message:`保存: ${pc} ${at}`,content:b64e(JSON.stringify({v:1,savedAt:at,savedBy:pc,all:ALL})),branch:c.branch||'main'};if(!m.none)body.sha=m.sha;
   const r=await fetch(ghURL(c),{method:'PUT',headers:{...ghH(c),'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(r.status===409||r.status===422)return msg('GitHub側が先に更新されたため、保存できませんでした。先に読み込んでください。');if(!r.ok)throw new Error('GitHubの応答エラー（'+r.status+'）');
   const j=await r.json();ghSet({sha:j.content.sha,last:at});ghClean();SYN={s:'ok'};synR();R();msg('GitHubに保存しました（'+new Date(at).toLocaleString('ja-JP')+'）。')}catch(e){msg(ghErr(e))}}
-async function ghLoad(){const c=ghc();if(!ghOK(c))return msg('先に、リポジトリ・ファイル・トークンを設定してください。');
+async function ghLoad(){ghSync();const c=ghc();if(!ghOK(c))return msg('未入力の項目があります: '+ghMiss(c).join('、')+'。「GitHub同期」のタブで入力してください。');
  if(ghDirty()&&Date.now()-GHARM>8000){GHARM=Date.now();return msg('このPCには、GitHubに保存していない変更があります。読み込むと、その変更は消えます。それでよければ、8秒以内にもう一度押してください。')}
  msg('GitHubから読み込んでいます…');try{const m=await ghMeta(c);if(m.none)return msg('GitHubに、このファイルはまだありません。「GitHubに保存」で作成してください。');
   let txt;if(m.content&&m.encoding==='base64')txt=b64d(m.content);else{const r=await fetch(ghURL(c)+'?ref='+encodeURIComponent(c.branch||'main'),{headers:ghH(c,true),cache:'no-store'});if(!r.ok)throw new Error('GitHubの応答エラー（'+r.status+'）');txt=await r.text()}
@@ -488,7 +491,7 @@ Object.assign(A,{
  expQ:()=>{const t=curQ();if(!t)return msg('合成課題がありません。');const c=t.comp;dl('小テスト入力_'+ymd()+'.csv',toCSV([['#小テスト満点',c.qmax],['#期末知識満点',c.em],['#小テスト比重%',c.wq],['ID','組','名前',...c.dates,'期末知識'],...D.studs.map(s=>[s.id,s.cls,s.name,...c.dates.map((_,j)=>((s.q&&s.q[t.id])||[])[j]??''),s.ek&&s.ek[t.id]!=null?s.ek[t.id]:''])]))},
  impQ:()=>$('#fq').click(),impN:()=>$('#fn').click(),
  expJ:()=>dl('バックアップ_'+ymd()+'.json',JSON.stringify(ALL))});
-Object.assign(A,{ghSave,ghLoad,ghChk:()=>ghStatus().then(()=>msg(SYN.note||'確認しました。')),cp:cp,impBl:()=>$('#fb').click(),expB:expB,impK:()=>$('#fk').click(),tgl:e=>{D.hide=D.hide||{};D.hide[e.dataset.k]=!D.hide[e.dataset.k];persist();R()},
+Object.assign(A,{ghSave,ghLoad,ghChk:async()=>{ghSync();const c=ghc();if(!ghOK(c))return msg('未入力の項目があります: '+ghMiss(c).join('、')+'。');msg('確認しています…');await ghStatus();msg({ok:'GitHubに接続できました。データは、GitHubと同じです。',dirty:'GitHubに接続できました。'+(SYN.note||'このPCに、未保存の変更があります。'),new:'GitHubに接続できました。'+(SYN.note||''),err:SYN.note||'接続できませんでした。',none:'未設定です。'}[SYN.s]||'確認しました。')},cp:cp,impBl:()=>$('#fb').click(),expB:expB,impK:()=>$('#fk').click(),tgl:e=>{D.hide=D.hide||{};D.hide[e.dataset.k]=!D.hide[e.dataset.k];persist();R()},
  pre:e=>{const P={all:[],gc:['id','tt1','tt2','tt3','kan','tot','rk','st'],kg:['id','tt1','tt2','tt3','tot','rk','cm','st'],res:['id','tt1','tt2','tt3','kan','tot','rk','cm','st']};D.hide=Object.fromEntries(P[e.dataset.k].map(k=>[k,true]));persist();R()}});
 document.addEventListener('click',e=>{if(e.target.closest('#syn')){D.view='y';persist();R();return}const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b);const v=e.target.closest('[data-v]');if(v){D.view=v.dataset.v;persist();R()}});
 document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
@@ -499,7 +502,7 @@ document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
  else if(d.c){const v=x.type==='checkbox'?x.checked:d.n?+x.value:x.value;if(d.n&&isNaN(v))return R();
   const a=d.c.split('.');let o=D;a.slice(0,-1).forEach(k=>o=o[k]);o[a.at(-1)]=v}
  else if(d.rp){const [bk,id]=d.rp.split(':'),s=ALL.books[bk].studs.find(z=>z.id===id);if(s){s.rp=s.rp||{};s.rp[D.term]=x.value.trim()}}
- else if(d.gh){ghSet({[d.gh]:x.value.trim()});SYN={s:ghOK(ghc())?'ok':'none'};ghStatus();return R()}
+ else if(d.gh){ghSet({[d.gh]:x.value.trim()});return}
  else if(d.tov!=null){const t=D.tests[+d.tov];t.ov=t.ov||{};const o=t.ov.GLE=t.ov.GLE||{},v=x.value.trim();if(v==='')delete o[d.f];else if(isNaN(+v))return R();else o[d.f]=+v;if(o.a==null&&o.b==null)delete t.ov.GLE;else{if(o.a==null)o.a=t.a;if(o.b==null)o.b=t.b}}
  else if(d.sdn!=null){const s=D.studs[+d.sdn],v=x.value.trim();s.sd=s.sd||{};if(v==='')delete s.sd[D.term];else if(num(v))s.sd[D.term]=+v;else return R()}
  else if(d.fa!=null){const s=D.studs[+d.fa];s.fa=s.fa||{};if(x.checked)s.fa[D.term]=1;else delete s.fa[D.term]}
