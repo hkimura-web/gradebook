@@ -236,6 +236,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <div class="tw"><table class="ref"><thead><tr><th>No.</th><th>年</th><th>組</th><th>番</th><th>氏名</th><th>科目名</th><th>事由</th><th>単位数</th><th>備考</th></tr></thead><tbody>${it.map((x,i)=>`<tr><td>${i+1}</td><td>${x.g}</td><td>${x.cls}</td><td>${x.no}</td><td>${esc(x.name)}</td><td>${esc(x.subj)}</td><td>${esc(x.reason)}</td><td>${x.units}</td><td><input class="rp" data-rp="${esc(x.key)}" value="${esc(x.rm)}"></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">該当の生徒はいません。</p>'}
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');return R}
+const VER='2026-12-21 d（同期の修正版）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -278,6 +279,7 @@ function vY(){const c=ghc(),inClaude=typeof window!=='undefined'&&!!window.claud
  <label>トークン<input class="tk" type="password" autocomplete="off" data-gh="token" value="${esc(c.token||'')}" placeholder="github_pat_…"></label>
  <label>このPCの名前（保存の記録に使います）<input class="tk" style="max-width:14em" data-gh="pc" value="${esc(c.pc||'')}" placeholder="例: 学校のPC"></label></div>
  <div class="bar"><button class="btn p" data-a="ghSave">GitHubに保存</button><button class="btn" data-a="ghLoad">GitHubから読み込む</button><button class="btn" data-a="ghChk">状態を確認</button></div>
+ <p class="sub"><b>アプリの版: ${VER}</b>　（この表示が出ていれば、新しい版です）</p>
  <p class="sub">${c.last?'このPCが最後に同期した時刻: '+esc(new Date(c.last).toLocaleString('ja-JP')):'まだ同期していません。'}${SYN.note?' ／ '+esc(SYN.note):''}</p>
  <h2>使い方</h2><ul class="l"><li>GitHubで、<b>非公開（Private）</b>のリポジトリを、データ用に1つ作ります。ファイルは、保存すると自動で作られます。</li><li>トークン（Fine-grained personal access token）は、そのリポジトリだけを選び、権限は「Contents: Read and write」だけにします。PCをなくしたときは、GitHubでトークンを削除すれば、アクセスできなくなります。</li><li>作業の前に「GitHubから読み込む」、終わったら「GitHubに保存」を押します。上の「同期」の表示が、未保存の変更や、新しいデータがあるときに教えてくれます。</li><li>別のPCで先に更新されていたときは、上書きを防ぐため、保存を止めます。</li></ul>`}
 const FW={cls:56,id:96,nm:140};
