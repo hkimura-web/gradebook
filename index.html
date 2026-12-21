@@ -244,7 +244,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <div class="tw"><table class="ref"><thead><tr><th>No.</th><th>年</th><th>組</th><th>番</th><th>氏名</th><th>科目名</th><th>事由</th><th>単位数</th><th>備考</th></tr></thead><tbody>${it.map((x,i)=>`<tr><td>${i+1}</td><td>${x.g}</td><td>${x.cls}</td><td>${x.no}</td><td>${esc(x.name)}</td><td>${esc(x.subj)}</td><td>${esc(x.reason)}</td><td>${x.units}</td><td><input class="rp" data-rp="${esc(x.key)}" value="${esc(x.rm)}"></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">該当の生徒はいません。</p>'}
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');return R}
-const VER='2026-12-21 e（デモデータなしに対応）';
+const VER='2026-12-21 f（データの保護を強化）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -266,7 +266,8 @@ async function ghStatus(){ghSync();const c=ghc();if(!ghOK(c)){SYN={s:'none'};ret
 let SYN={s:'none'},GHARM=0;
 function synR(){const b=$('#syn');if(!b)return;const t={none:['同期: 未設定',''],ok:['同期済み','ok'],dirty:['未保存の変更あり（GitHubに保存）','dirty'],new:['GitHubに新しいデータあり（読み込み）','new'],err:['同期: 接続できません','']}[SYN.s]||['',''];b.textContent=t[0];b.className='chip syn '+t[1]}
 async function ghSave(){ghSync();const c=ghc();if(!ghOK(c))return msg('未入力の項目があります: '+ghMiss(c).join('、')+'。「GitHub同期」のタブで入力してください。');msg('GitHubに保存しています…');
- try{const m=await ghMeta(c);if(!m.none&&m.sha!==c.sha)return msg('GitHubのデータが、このPCが最後に読み込んだ後に更新されています。上書きを防ぐため、保存しませんでした。先に「GitHubから読み込む」を行ってください（このPCの変更は、「バックアップ保存」で残せます）。');
+ try{const m=await ghMeta(c);if(!m.none&&Object.values(ALL.books).reduce((a,b)=>a+(b.studs||[]).length,0)===0&&Date.now()-GHARM>8000){GHARM=Date.now();return msg('このPCのデータは空です。保存すると、GitHubにあるデータが消えてしまうため、保存しませんでした。先に「GitHubから読み込む」を押してください。本当に空で保存する場合だけ、8秒以内にもう一度押してください。')}
+  if(!m.none&&m.sha!==c.sha)return msg('GitHubのデータが、このPCが最後に読み込んだ後に更新されています。上書きを防ぐため、保存しませんでした。先に「GitHubから読み込む」を行ってください（このPCの変更は、「バックアップ保存」で残せます）。');
   const at=new Date().toISOString(),pc=c.pc||'PC';const body={message:`保存: ${pc} ${at}`,content:b64e(JSON.stringify({v:1,savedAt:at,savedBy:pc,all:ALL})),branch:c.branch||'main'};if(!m.none)body.sha=m.sha;
   const r=await fetch(ghURL(c),{method:'PUT',headers:{...ghH(c),'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(r.status===409||r.status===422)return msg('GitHub側が先に更新されたため、保存できませんでした。先に読み込んでください。');if(!r.ok)throw new Error('GitHubの応答エラー（'+r.status+'）');
@@ -275,7 +276,7 @@ async function ghLoad(){ghSync();const c=ghc();if(!ghOK(c))return msg('未入力
  if(ghDirty()&&Date.now()-GHARM>8000){GHARM=Date.now();return msg('このPCには、GitHubに保存していない変更があります。読み込むと、その変更は消えます。それでよければ、8秒以内にもう一度押してください。')}
  msg('GitHubから読み込んでいます…');try{const m=await ghMeta(c);if(m.none)return msg('GitHubに、このファイルはまだありません。「GitHubに保存」で作成してください。');
   let txt;if(m.content&&m.encoding==='base64')txt=b64d(m.content);else{const r=await fetch(ghURL(c)+'?ref='+encodeURIComponent(c.branch||'main'),{headers:ghH(c,true),cache:'no-store'});if(!r.ok)throw new Error('GitHubの応答エラー（'+r.status+'）');txt=await r.text()}
-  const o=JSON.parse(txt),a=o.all||o;if(!a.books)throw new Error('保存データの形式が違います');snap();ALL=a;D=ALL.books[ALL.cur]||ALL.books[Object.keys(ALL.books)[0]];if(!ALL.books[ALL.cur])ALL.cur=Object.keys(ALL.books)[0];
+  const o=JSON.parse(txt),a=o.all||o;if(!a.books)throw new Error('保存データの形式が違います');snap();ALL=a;Object.values(ALL.books).forEach(b=>{b.demo=false});D=ALL.books[ALL.cur]||ALL.books[Object.keys(ALL.books)[0]];if(!ALL.books[ALL.cur])ALL.cur=Object.keys(ALL.books)[0];
   try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){}ghSet({sha:m.sha,last:o.savedAt||''});ghClean();SYN={s:'ok'};synR();R();msg('GitHubから読み込みました'+(o.savedAt?'（最終保存: '+new Date(o.savedAt).toLocaleString('ja-JP')+'、'+(o.savedBy||'')+'）':'')+'。')}catch(e){msg(ghErr(e))}}
 function vY(){const c=ghc(),inClaude=typeof window!=='undefined'&&!!window.claude;
  return`<p class="note">データを、ご自身のGitHubの非公開リポジトリに保存して、複数のPCで同じデータを使います。保存するのは、データの1ファイルだけです。トークンは、このPCのブラウザの中にだけ保存され、データやバックアップには入りません。</p>
@@ -290,13 +291,13 @@ function vY(){const c=ghc(),inClaude=typeof window!=='undefined'&&!!window.claud
  <p class="sub"><b>アプリの版: ${VER}</b>　（この表示が出ていれば、新しい版です）</p>
  <p class="sub">${c.last?'このPCが最後に同期した時刻: '+esc(new Date(c.last).toLocaleString('ja-JP')):'まだ同期していません。'}${SYN.note?' ／ '+esc(SYN.note):''}</p>
  <h2>使い方</h2><ul class="l"><li>GitHubで、<b>非公開（Private）</b>のリポジトリを、データ用に1つ作ります。ファイルは、保存すると自動で作られます。</li><li>トークン（Fine-grained personal access token）は、そのリポジトリだけを選び、権限は「Contents: Read and write」だけにします。PCをなくしたときは、GitHubでトークンを削除すれば、アクセスできなくなります。</li><li>作業の前に「GitHubから読み込む」、終わったら「GitHubに保存」を押します。上の「同期」の表示が、未保存の変更や、新しいデータがあるときに教えてくれます。</li><li>別のPCで先に更新されていたときは、上書きを防ぐため、保存を止めます。</li></ul>`}
-function impRoster(texts,names){snap();D.bl=D.bl||[];const gn=NF((D.meta||{}).grade),pre=(/中/.test(gn)?'J':'S')+((gn.match(/\d/)||['1'])[0]);let add=0,tpn=0;const sk=[],bl=[];
+function impRoster(texts,names){snap();D.bl=D.bl||[];const gn=NF((D.meta||{}).grade),pre=(/中/.test(gn)?'J':'S')+((gn.match(/\d/)||['1'])[0]);let add=0,tpn=0,ren=0;const sk=[],bl=[];
  texts.forEach((t,i)=>{const nmf=(names||[])[i]||'ファイル'+(i+1),mm=/(\d+)\s*組/.exec(NF(nmf));if(!mm){sk.push(nmf);return}const cls=mm[1],tp=blParse(t,[],cls);if(!tp){sk.push(nmf);return}
-  tp.rows.forEach(r=>{const no=String(+r[0]);let s=D.studs.find(x=>String(x.cls)===cls&&noOf(x)===no);if(!s){s={id:pre+cls+no.padStart(2,'0'),cls,name:String(r[1]).trim(),sc:{},sd:{},fa:{}};D.studs.push(s);add++}
+  tp.rows.forEach(r=>{const no=String(+r[0]);let s=D.studs.find(x=>String(x.cls)===cls&&noOf(x)===no);if(!s){s={id:pre+cls+no.padStart(2,'0'),cls,name:String(r[1]).trim(),sc:{},sd:{},fa:{}};D.studs.push(s);add++}else if(nmz(s.name)!==nmz(r[1])){s.name=String(r[1]).trim();ren++}
    if([r[2],r[4],r[5],r[6],r[7],r[9]].every(v=>v===''))bl.push(`${cls}組${no}番 ${String(r[1]).trim()}`)});
   D.bl=D.bl.filter(x=>x.id!==tp.id);D.bl.push(tp);tpn++});
  D.studs.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);D.demo=false;persist();R();
- msg(`名簿: ${add}人を追加し、ひな形${tpn}件を登録しました。${sk.length?'ファイル名に「○組」がなく、読めなかったファイル: '+sk.join('、')+'。':''}${bl.length?`評価が空欄の生徒 ${bl.length}人（転出・長期留学の可能性）: ${bl.slice(0,5).join('、')}${bl.length>5?' ほか':''}。成績表の「状態」で設定してください。`:''}`)}
+ msg(`名簿: ${add}人を追加、${ren}人の名前をブレンドの名前に更新し、ひな形${tpn}件を登録しました。${sk.length?'ファイル名に「○組」がなく、読めなかったファイル: '+sk.join('、')+'。':''}${bl.length?`評価が空欄の生徒 ${bl.length}人（転出・長期留学の可能性）: ${bl.slice(0,5).join('、')}${bl.length>5?' ほか':''}。成績表の「状態」で設定してください。`:''}`)}
 function impSheet(){const nt=($('#tsn')||{}).value||'',ss=($('#tss')||{}).value||'',kind=D.shk||'std';if(!nt.trim())return msg('「評価ノート」の貼り付け欄が空です。');
  const N=parseCSV(nt,'\t'),S=ss.trim()?parseCSV(ss,'\t'):null,hi=a=>a.findIndex(r=>r.some(x=>/5桁番号/.test(NF(x)))),hn=hi(N);
  if(hn<0)return msg('評価ノートに「5桁番号」の見出しが見つかりません。見出しの行（通し番号の行）から貼り付けてください。');
@@ -489,7 +490,7 @@ const A={
  delT:e=>{snap();D.tests.splice(+e.dataset.i,1);persist();R();msg('課題を削除しました（「読み込み前に戻す」で復元）')},
  applyDef:()=>{D.tests.forEach(t=>{t.a=D.cfg.dA;t.b=D.cfg.dB});persist();msg('全課題のA線・B線を初期値にそろえました。')}};
 const rdF=(x,cb)=>{const fl=x.files[0];if(!fl)return;fl.arrayBuffer().then(b=>{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(_){t=new TextDecoder('shift_jis').decode(b)}cb(t)});x.value=''};
-function restore(t){try{const o=JSON.parse(t);if(o.books&&o.cur){snap();ALL=o;D=ALL.books[ALL.cur]}else if(o.cfg&&o.tests&&o.studs){snap();ALL.books[ALL.cur]=D=o}else throw 0;persist();R();msg('バックアップを読み込みました。')}catch(e){msg('バックアップを読み込めませんでした。')}}
+function restore(t){try{const o=JSON.parse(t);if(o.books&&o.cur){snap();ALL=o;Object.values(ALL.books).forEach(b=>{b.demo=false});D=ALL.books[ALL.cur]}else if(o.cfg&&o.tests&&o.studs){snap();ALL.books[ALL.cur]=D=o}else throw 0;persist();R();msg('バックアップを読み込みました。')}catch(e){msg('バックアップを読み込めませんでした。')}}
 function impQ(txt){const t=curQ();if(!t)return msg('先に合成課題を作ってください。');const c=t.comp,rows=parseCSV(txt).filter(r=>r.some(x=>x.trim()!==''));
  const g=n=>{const r=rows.find(r=>r[0].trim()===n);return r&&num(r[1])?+r[1]:null};let h=0;while(h<rows.length&&rows[h][0].trim().startsWith('#'))h++;
  if(h>=rows.length)return msg('データ行が見つかりません。');const H=rows[h].map(x=>x.trim());
