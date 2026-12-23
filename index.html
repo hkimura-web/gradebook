@@ -84,7 +84,7 @@ button.chip{font:inherit;color:var(--ink);cursor:pointer}
 <button class="btn" data-a="expJ">バックアップ保存</button>
 <button class="btn p" data-a="expR">成績CSVを保存</button>
 <button class="btn" data-a="undo">読み込み前に戻す</button>
-<input type="file" id="f" accept=".csv,.txt,.json" hidden><input type="file" id="fr" accept=".csv,.txt" multiple hidden><input type="file" id="fb" accept=".csv,.txt" multiple hidden><input type="file" id="fk" accept=".csv,.txt" multiple hidden><input type="file" id="fq" accept=".csv,.txt" hidden><input type="file" id="fn" accept=".csv,.txt" hidden>
+<input type="file" id="f" accept=".csv,.txt,.json" hidden><input type="file" id="fs" accept=".csv,.txt" hidden><input type="file" id="fr" accept=".csv,.txt" multiple hidden><input type="file" id="fb" accept=".csv,.txt" multiple hidden><input type="file" id="fk" accept=".csv,.txt" multiple hidden><input type="file" id="fq" accept=".csv,.txt" hidden><input type="file" id="fn" accept=".csv,.txt" hidden>
 </div>
 <div class="bar" style="margin:0"><button class="chip syn" id="syn" data-v="y">同期: 確認中</button></div>
 <div id="msg" role="status"></div>
@@ -193,8 +193,9 @@ function vB(){const BL=D.bl||[],L=all().filter(r=>inF(r.s)),t=curQ();
  <p class="sub" style="margin:6px 0 2px">評価ノート</p><textarea id="tsn" class="cpbox" style="display:block" placeholder="ここに貼り付けます"></textarea>
  <p class="sub" style="margin:6px 0 2px">評価シート（任意）</p><textarea id="tss" class="cpbox" style="display:block" placeholder="ここに貼り付けます（任意）"></textarea>
  <div class="bar" style="margin:6px 0 0"><button class="btn p" data-a="impSheet">点数を取り込む</button></div></div>
+ <div class="card" style="margin-top:8px"><b>③ 学期ごとの素点：「学期・組・番号・素点」のCSVから入れる</b><p class="sub" style="margin:4px 0">見出しが「学期,組,番号,氏名,素点,欠席」のCSVを読み込みます。ファイルにある学期の素点は、いったん全員分を消してから、入れ直します。ほかの学期は、変わりません。組と番号で生徒を探し、名前も確認します。</p><div class="bar" style="margin:4px 0"><button class="btn p" data-a="impSd">素点CSVを読み込む</button><label>素点を消す ${sel([['','学期を選ぶ'],['1','1学期'],['2','2学期'],['3','3学期']],D.clrT||'','data-clrt="1"')}</label><button class="btn" data-a="clrSd">選んだ学期の素点を消す</button></div></div>
  <h2>1. 採点ナビCSVを取り込む</h2>
- <div class="bar"><label>知識の合計の入力先 ${sel(kl,kv,'data-c="nvkK"')}</label><label>思考の合計の入力先 ${sel(tl,D.nvk||'','data-c="nvk"')}</label><button class="btn p" data-a="impN">採点ナビCSVを読み込む</button></div>
+ <div class="bar"><label>取り込む学期 ${sel([['','選んでください'],['1','1学期'],['2','2学期'],['3','3学期']],D.nvT||'','data-nvt="1"')}</label><label>知識の合計の入力先 ${sel(kl,kv,'data-c="nvkK"')}</label><label>思考の合計の入力先 ${sel(tl,D.nvk||'','data-c="nvk"')}</label><button class="btn p" data-a="impN">採点ナビCSVを読み込む</button></div>
  <p class="sub">合計得点は、ブレンドの素点になります。ナビにいない生徒は、同じクラスのファイルがあるときだけ「欠席」にします。複数のクラスは、1ファイルずつ読み込んでください。</p>
  <h2>2. ブレンドのひな形CSV</h2>
  <div class="bar"><button class="btn p" data-a="impBl">ブレンドのCSV（成績入力）を読み込む</button><button class="btn p" data-a="expB">ブレンド用CSVを書き出す</button></div>
@@ -245,7 +246,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <div class="tw"><table class="ref"><thead><tr><th>No.</th><th>年</th><th>組</th><th>番</th><th>氏名</th><th>科目名</th><th>事由</th><th>単位数</th><th>備考</th></tr></thead><tbody>${it.map((x,i)=>`<tr><td>${i+1}</td><td>${x.g}</td><td>${x.cls}</td><td>${x.no}</td><td>${esc(x.name)}</td><td>${esc(x.subj)}</td><td>${esc(x.reason)}</td><td>${x.units}</td><td><input class="rp" data-rp="${esc(x.key)}" value="${esc(x.rm)}"></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">該当の生徒はいません。</p>'}
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');return R}
-const VER='2026-12-21 g（素点表・ロック・共有用の出力・科目追加）';
+const VER='2026-12-22 h（素点の取り込みを学期ごとに明示）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -339,7 +340,7 @@ function vX(){const X=xData(),o=X.o,cl=[...new Set(X.rows.map(r=>r.cls))];CP.xt=
 const A2={
  lk:e=>{const k=+e.dataset.k;D.lock=D.lock||{};if(!D.lock[k]){D.lock[k]=true;persist();R();return msg(`${k}学期をロックしました。点数・基準・素点は、変更できなくなりました。`)}
   if(Date.now()-(LKARM[k]||0)>8000){LKARM[k]=Date.now();return msg(`${k}学期のロックを解除すると、点数などを変更できるようになります。解除するなら、8秒以内にもう一度押してください。`)}
-  D.lock[k]=false;persist();R();msg(`${k}学期のロックを解除しました。`)},
+  LKARM[k]=0;D.lock[k]=false;persist();R();msg(`${k}学期のロックを解除しました。`)},
  uCsv:()=>{const rs=all().filter(r=>inF(r.s));dl('素点表_'+((D.meta||{}).subject||'')+'_'+ymd()+'.csv',toCSV([['組','ID','名前','1学期','2学期','3学期'],...rs.map(r=>[r.s.cls,r.s.id,r.s.name,...[1,2,3].map(k=>r.s.fa&&r.s.fa[k]?'欠席':(r.s.sd&&r.s.sd[k]!=null?r.s.sd[k]:''))])]))},
  xCsv:()=>{const X=xData();dl('共有用_'+((D.meta||{}).subject||'')+'_'+['1学期','2学期','学年末'][D.term-1]+'_'+ymd()+'.csv',toCSV([X.head,...X.rows.map(r=>r.row)]))},
  xPrint:()=>{if(typeof window!=='undefined'&&window.claude)return msg('PDFにするには、GitHubに置いたアプリのページで、このボタンを押してください（Claude上のページでは、印刷できません）。');window.print()},
@@ -349,6 +350,16 @@ const A2={
   else{nb=JSON.parse(JSON.stringify(D));nb.meta={...nb.meta,subject:nm,grade:gr||nb.meta.grade};nb.lock={};nb.bl=[];nb.demo=false;nb.dv=5;nb.qsel='';nb.nvk='';nb.nvkK='';nb.warn=false;nb.kwarn=false;
    nb.studs=mode==='all'?nb.studs.map(s=>({id:s.id,cls:s.cls,name:s.name,st:s.st||'',sp:s.sp,sc:{},sd:{},fa:{}})):[]}
   const id='b'+Date.now().toString(36);ALL.books[id]=nb;ALL.cur=id;D=nb;persist();R();msg(`科目「${nm}」を追加しました。「課題と基準」と「評価ルール」で、課題・基準・重みを設定してください。`)}};
+function impSd(texts){const rows=parseCSV(texts[0]||'').filter(r=>r.some(x=>x.trim()!==''));if(!rows.length)return msg('ファイルが空です。');
+ const H=rows[0].map(x=>x.trim()),ix=n=>H.indexOf(n),iT=ix('学期'),iC=ix('組'),iN=ix('番号'),iM=ix('氏名'),iP=ix('素点'),iF=ix('欠席');
+ if(iT<0||iC<0||iN<0||iP<0)return msg('素点CSVの形式が違います。見出しに「学期」「組」「番号」「素点」が必要です。');
+ const terms=[...new Set(rows.slice(1).map(r=>+r[iT]).filter(t=>t>=1&&t<=3))].sort();if(!terms.length)return msg('「学期」の列に、1〜3の数字が見つかりません。');
+ for(const t of terms)if(lkd(t))return lkMsg(t);
+ snap();terms.forEach(t=>D.studs.forEach(s=>{if(s.sd)delete s.sd[t];if(s.fa)delete s.fa[t]}));
+ const st={},un=[];terms.forEach(t=>st[t]={n:0,fa:0});
+ rows.slice(1).forEach(r=>{const t=+r[iT];if(!st[t])return;const s=findS(r[iC],r[iN],iM>=0?r[iM]:'');if(!s){un.push(`${t}学期 ${r[iC]}組${r[iN]}番 ${(r[iM]||'').trim()}`);return}
+  const v=(r[iP]||'').trim();s.sd=s.sd||{};s.fa=s.fa||{};if(num(v)){s.sd[t]=+v;st[t].n++}if(iF>=0&&(r[iF]||'').trim()==='1'){s.fa[t]=1;st[t].fa++}});
+ persist();R();msg(`素点CSV: ${terms.map(t=>`${t}学期 ${st[t].n}人（欠席 ${st[t].fa}人）`).join('、')}。${un.length?`名簿にない・名前が違う行 ${un.length}件（${un.slice(0,3).join('、')}${un.length>3?' ほか':''}）。`:'名簿と一致しない行はありません。'}`)}
 const FW={cls:56,id:96,nm:140};
 const KC=()=>D.cfg.kk=Object.assign({units:2,force:true},D.cfg.kk||{});
 const KW=[13,27,35],KPN=['1学期まで（13週）','2学期まで（27週）','学年（35週）'];
@@ -542,10 +553,10 @@ function impQ(txt){const t=curQ();if(!t)return msg('先に合成課題を作っ�
  rows.slice(h+1).forEach(r=>{const s=findS(iC>=0?r[iC]:null,'',r[iM],iI>=0?(r[iI]||'').trim():'');if(!s){un.push((r[iM]||'').trim());return}
   (s.q=s.q||{})[t.id]=qc.map(i=>(r[i]||'').trim());if(iE>=0)(s.ek=s.ek||{})[t.id]=(r[iE]||'').trim();ok++});
  persist();R();msg(`小テストCSV: ${ok}人に反映。${un.length?'名簿と一致しない行 '+un.length+'件（'+un.slice(0,5).join('、')+'）':'未一致なし'}`)}
-function impN(txt){const rows=parseCSV(txt).filter(r=>r.some(x=>x.trim()!==''));if(!rows.length)return;if(lkd(D.term))return lkMsg(D.term);
+function impN(txt){const rows=parseCSV(txt).filter(r=>r.some(x=>x.trim()!==''));if(!rows.length)return;const TM=+D.nvT;if(!(TM>=1&&TM<=3))return msg('「取り込む学期」を選んでください。集計範囲とは別に、この採点ナビのCSVが、何学期の素点かを選びます。');if(lkd(TM))return lkMsg(TM);
  const H=rows[0].map(x=>x.trim()),ix=re=>H.findIndex(x=>re.test(x)),iC=ix(/^組$/),iN=ix(/^番号$/),iM=ix(/^氏名$/),iK=ix(/知識.*総合得点/),iS=ix(/思考.*総合得点/),iT=ix(/^合計得点$/);
  if(iC<0||iN<0||(iK<0&&iT<0))return msg('採点ナビCSVの「組」「番号」と得点の列が見つかりません。');
- const t=curQ(),kd=D.nvkK?D.nvkK:(t?'comp':''),dest=D.tests.find(x=>x.id===D.nvk),term=D.term;
+ const t=curQ(),kd=D.nvkK?D.nvkK:(t?'comp':''),dest=D.tests.find(x=>x.id===D.nvk),term=TM;const chk=[(kd&&kd!=='comp')?D.tests.find(z=>z.id===kd):null,dest,kd==='comp'?t:null].find(z=>z&&z.term!==TM);if(chk)return msg(`「${chk.name}」は${chk.term}学期の課題です。取り込む学期（${TM}学期）と、入力先の課題の学期が、合っていません。`);
  snap();const hit=new Set(),un=[],cl=new Set();
  rows.slice(1).forEach(r=>{cl.add(String(r[iC]).trim());const s=findS(r[iC],r[iN],iM>=0?r[iM]:'');if(!s){un.push((r[iM]||'').trim()||r[iC]+'-'+r[iN]);return}
   hit.add(s);const kv=iK>=0?(r[iK]||'').trim():'';
@@ -554,7 +565,7 @@ function impN(txt){const rows=parseCSV(txt).filter(r=>r.some(x=>x.trim()!==''));
   if(iT>=0){s.sd=s.sd||{};const v=(r[iT]||'').trim();if(num(v))s.sd[term]=+v;else delete s.sd[term]}
   if(s.fa)delete s.fa[term]});
  let nab=0;D.studs.forEach(s=>{if(!hit.has(s)&&!s.st&&cl.has(String(s.cls))){s.fa=s.fa||{};s.fa[term]=1;nab++}});
- persist();R();msg(`採点ナビ: ${hit.size}人に反映。名簿と一致しない行 ${un.length}件${un.length?'（'+un.slice(0,4).join('、')+'）':''}。ナビにいない生徒 ${nab}人を「欠席」にしました（「取り込み・書き出し」のタブで確認・変更できます）。`)}
+ D.nvT='';persist();R();msg(`採点ナビ（${TM}学期の素点として）: ${hit.size}人に反映。名簿と一致しない行 ${un.length}件${un.length?'（'+un.slice(0,4).join('、')+'）':''}。ナビにいない生徒 ${nab}人を「欠席」にしました（「取り込み・書き出し」のタブで確認・変更できます）。`)}
 Object.assign(A,{
  addQ:()=>{if(lkd(Math.min(D.term,3)))return lkMsg(Math.min(D.term,3));const t={id:'t'+Date.now().toString(36),name:'知識（小テスト＋定期テスト）',k:1,max:100,term:Math.min(D.term,3),a:D.cfg.dA,b:D.cfg.dB,note:'小テスト90%・期末知識10%で100点換算',comp:{qmax:30,wq:90,em:13,dates:['1回','2回','3回','4回','5回','6回','7回','8回','9回']}};D.tests.push(t);D.qsel=t.id;persist();R()},
  addQc:()=>{const t=curQ();t.comp.dates.push((t.comp.dates.length+1)+'回');persist();R()},
@@ -562,7 +573,7 @@ Object.assign(A,{
  expQ:()=>{const t=curQ();if(!t)return msg('合成課題がありません。');const c=t.comp;dl('小テスト入力_'+ymd()+'.csv',toCSV([['#小テスト満点',c.qmax],['#期末知識満点',c.em],['#小テスト比重%',c.wq],['ID','組','名前',...c.dates,'期末知識'],...D.studs.map(s=>[s.id,s.cls,s.name,...c.dates.map((_,j)=>((s.q&&s.q[t.id])||[])[j]??''),s.ek&&s.ek[t.id]!=null?s.ek[t.id]:''])]))},
  impQ:()=>$('#fq').click(),impN:()=>$('#fn').click(),
  expJ:()=>dl('バックアップ_'+ymd()+'.json',JSON.stringify(ALL))});
-Object.assign(A,A2,{impSheet,impRoster:()=>$('#fr').click(),ghSave,ghLoad,ghChk:async()=>{ghSync();const c=ghc();if(!ghOK(c))return msg('未入力の項目があります: '+ghMiss(c).join('、')+'。');msg('確認しています…');await ghStatus();msg({ok:'GitHubに接続できました。データは、GitHubと同じです。',dirty:'GitHubに接続できました。'+(SYN.note||'このPCに、未保存の変更があります。'),new:'GitHubに接続できました。'+(SYN.note||''),err:SYN.note||'接続できませんでした。',none:'未設定です。'}[SYN.s]||'確認しました。')},cp:cp,impBl:()=>$('#fb').click(),expB:expB,impK:()=>$('#fk').click(),tgl:e=>{D.hide=D.hide||{};D.hide[e.dataset.k]=!D.hide[e.dataset.k];persist();R()},
+Object.assign(A,A2,{impSd:()=>$('#fs').click(),clrSd:()=>{const t=+(D.clrT||0);if(!t)return msg('消す学期を選んでください。');if(lkd(t))return lkMsg(t);if(Date.now()-(LKARM['c'+t]||0)>8000){LKARM['c'+t]=Date.now();return msg(`${t}学期の素点と欠席の記録を、全員分消します。よければ、8秒以内にもう一度押してください。`)}LKARM['c'+t]=0;snap();D.studs.forEach(s=>{if(s.sd)delete s.sd[t];if(s.fa)delete s.fa[t]});persist();R();msg(`${t}学期の素点と欠席の記録を消しました。`)},impSheet,impRoster:()=>$('#fr').click(),ghSave,ghLoad,ghChk:async()=>{ghSync();const c=ghc();if(!ghOK(c))return msg('未入力の項目があります: '+ghMiss(c).join('、')+'。');msg('確認しています…');await ghStatus();msg({ok:'GitHubに接続できました。データは、GitHubと同じです。',dirty:'GitHubに接続できました。'+(SYN.note||'このPCに、未保存の変更があります。'),new:'GitHubに接続できました。'+(SYN.note||''),err:SYN.note||'接続できませんでした。',none:'未設定です。'}[SYN.s]||'確認しました。')},cp:cp,impBl:()=>$('#fb').click(),expB:expB,impK:()=>$('#fk').click(),tgl:e=>{D.hide=D.hide||{};D.hide[e.dataset.k]=!D.hide[e.dataset.k];persist();R()},
  pre:e=>{const P={all:[],gc:['id','tt1','tt2','tt3','kan','tot','rk','st'],kg:['id','tt1','tt2','tt3','tot','rk','cm','st'],res:['id','tt1','tt2','tt3','sd','kan','tot','rk','cm','st']};D.hide=Object.fromEntries(P[e.dataset.k].map(k=>[k,true]));persist();R()}});
 document.addEventListener('click',e=>{if(e.target.closest('#syn')){D.view='y';persist();R();return}const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b);const v=e.target.closest('[data-v]');if(v){D.view=v.dataset.v;persist();R()}});
 document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
@@ -578,11 +589,14 @@ document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
  else if(x.id==='fk'){rdAll(x,impKs);return}
  else if(x.id==='fb'){rdAll(x,impBl);return}
  else if(x.id==='fr'){rdAll(x,impRoster);return}
+ else if(x.id==='fs'){rdAll(x,impSd);return}
  else if(x.id==='f'||x.id==='fq'||x.id==='fn'){rdF(x,t=>x.id==='fq'?impQ(t):x.id==='fn'?impN(t):t.trim().startsWith('{')?restore(t):imp(t));return}
  else if(d.c){const v=x.type==='checkbox'?x.checked:d.n?+x.value:x.value;if(d.n&&isNaN(v))return R();
   const a=d.c.split('.');let o=D;a.slice(0,-1).forEach(k=>o=o[k]);o[a.at(-1)]=v}
  else if(d.rp){const [bk,id]=d.rp.split(':'),s=ALL.books[bk].studs.find(z=>z.id===id);if(s){s.rp=s.rp||{};s.rp[D.term]=x.value.trim()}}
  else if(d.shk){D.shk=x.value;return}
+ else if(d.nvt){D.nvT=x.value;return}
+ else if(d.clrt){D.clrT=x.value;return}
  else if(d.nbm){D.nbm=x.value;return}
  else if(d.gh){ghSet({[d.gh]:x.value.trim()});return}
  else if(d.tov!=null){const t=D.tests[+d.tov];t.ov=t.ov||{};const o=t.ov.GLE=t.ov.GLE||{},v=x.value.trim();if(v==='')delete o[d.f];else if(isNaN(+v))return R();else o[d.f]=+v;if(o.a==null&&o.b==null)delete t.ov.GLE;else{if(o.a==null)o.a=t.a;if(o.b==null)o.b=t.b}}
