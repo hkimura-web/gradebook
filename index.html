@@ -132,7 +132,10 @@ function initAll(){try{ALL=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  const dm=demoAll();for(const k of Object.keys(dm.books)){const b=ALL.books[k];if(!b||!b.cfg||(b.demo===true&&b.dv!==5))ALL.books[k]=dm.books[k]}
  if(!ALL.books[ALL.cur])ALL.cur='gk';D=ALL.books[ALL.cur]}
 let ALL,D;
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(ALL));localStorage.setItem('kanten_gh_dirty','1')}catch(e){}};
+/* ブラウザに記録し、最後に同期したデータと中身が違うときだけ「未保存の変更」にする */
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(ALL));
+ const same=ghSig()===ghRaw().sig2;if(same)ghClean();else localStorage.setItem('kanten_gh_dirty','1');
+ if(SYN.s==='ok'||SYN.s==='dirty'){SYN={...SYN,s:same?'ok':'dirty'};synR()}}catch(e){}};
 const snapSet=o=>{try{localStorage.removeItem(PREV);localStorage.setItem(PREV,JSON.stringify(o))}catch(e){}};
 const snap=()=>snapSet({k:ALL.cur,d:D});
 const snapAll=()=>snapSet({all:ALL,sha:ghRaw().sha||''});
@@ -267,7 +270,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <div class="tw"><table class="ref"><thead><tr><th>No.</th><th>年</th><th>組</th><th>番</th><th>氏名</th><th>科目名</th><th>事由</th><th>単位数</th><th>備考</th></tr></thead><tbody>${it.map((x,i)=>`<tr><td>${i+1}</td><td>${x.g}</td><td>${x.cls}</td><td>${x.no}</td><td>${esc(x.name)}</td><td>${esc(x.subj)}</td><td>${esc(x.reason)}</td><td>${x.units}</td><td><input class="rp" data-rp="${esc(x.key)}" value="${esc(x.rm)}"></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">該当の生徒はいません。</p>'}
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');return R}
-const VER='2026-12-27 k（科目名の前に学年を表示）';
+const VER='2026-12-27 m（データを変えたときだけ未保存にする）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -294,13 +297,13 @@ async function ghSave(){ghSync();const c=ghc();if(!ghOK(c))return msg('未入力
   const at=new Date().toISOString(),pc=c.pc||'PC',sig=ghSig();const body={message:`保存: ${pc} ${at}`,content:b64e(JSON.stringify({v:1,savedAt:at,savedBy:pc,all:ALL})),branch:c.branch||'main'};if(!m.none)body.sha=m.sha;
   const r=await fetch(ghURL(c),{method:'PUT',headers:{...ghH(c),'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(r.status===409||r.status===422)return msg('GitHub側が先に更新されたため、保存できませんでした。先に読み込んでください。');if(!r.ok)throw new Error('GitHubの応答エラー（'+r.status+'）');
-  const j=await r.json();ghSet({sha:j.content.sha,last:at,sig});ghHold(false);if(ghSig()===sig)ghClean();HIST=null;SYN={s:'ok'};synR();R();msg('GitHubに保存しました（'+new Date(at).toLocaleString('ja-JP')+'）。保存した内容: '+bkSum()+'。')}catch(e){msg(ghErr(e))}}
+  const j=await r.json();ghSet({sha:j.content.sha,last:at,sig2:sig});ghHold(false);if(ghSig()===sig)ghClean();HIST=null;SYN={s:'ok'};synR();R();msg('GitHubに保存しました（'+new Date(at).toLocaleString('ja-JP')+'）。保存した内容: '+bkSum()+'。')}catch(e){msg(ghErr(e))}}
 async function ghLoad(){ghSync();const c=ghc();if(!ghOK(c))return msg('未入力の項目があります: '+ghMiss(c).join('、')+'。「GitHub同期」のタブで入力してください。');
  if(ghDirty()&&Date.now()-GHARM>8000){GHARM=Date.now();return msg('このPCには、GitHubに保存していない変更があります。読み込むと、その変更は消えます。それでよければ、8秒以内にもう一度押してください。')}
  msg('GitHubから読み込んでいます…');try{const m=await ghMeta(c);if(m.none)return msg('GitHubに、このファイルはまだありません。「GitHubに保存」で作成してください。');
   let txt;if(m.content&&m.encoding==='base64')txt=b64d(m.content);else{const r=await fetch(ghURL(c)+'?ref='+encodeURIComponent(c.branch||'main'),{headers:ghH(c,true),cache:'no-store'});if(!r.ok)throw new Error('GitHubの応答エラー（'+r.status+'）');txt=await r.text()}
   const o=JSON.parse(txt),a=o.all||o;if(!a.books)throw new Error('保存データの形式が違います');snapAll();ALL=a;Object.values(ALL.books).forEach(b=>{b.demo=false});D=ALL.books[ALL.cur]||ALL.books[Object.keys(ALL.books)[0]];if(!ALL.books[ALL.cur])ALL.cur=Object.keys(ALL.books)[0];
-  try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){}ghSet({sha:m.sha,last:o.savedAt||'',sig:ghSig()});ghHold(false);ghClean();SYN={s:'ok'};synR();R();msg('GitHubから読み込みました（'+bkSum()+'）'+(o.savedAt?'（最終保存: '+new Date(o.savedAt).toLocaleString('ja-JP')+'、'+(o.savedBy||'')+'）':'')+'。')}catch(e){msg(ghErr(e))}}
+  try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){}ghSet({sha:m.sha,last:o.savedAt||'',sig2:ghSig()});ghHold(false);ghClean();SYN={s:'ok'};synR();R();msg('GitHubから読み込みました（'+bkSum()+'）'+(o.savedAt?'（最終保存: '+new Date(o.savedAt).toLocaleString('ja-JP')+'、'+(o.savedBy||'')+'）':'')+'。')}catch(e){msg(ghErr(e))}}
 function vY(){const c=ghc(),inClaude=typeof window!=='undefined'&&!!window.claude;
  return`<p class="note">データを、ご自身のGitHubの非公開リポジトリに保存して、複数のPCで同じデータを使います。保存するのは、データの1ファイルだけです。トークンは、このPCのブラウザの中にだけ保存され、データやバックアップには入りません。</p>
  ${inClaude?'<p class="alert"><b>いま開いているのは、Claude上のページです。</b>このページからは、GitHubに接続できません。同期は、ご自身のGitHubに置いたページ（ダウンロードしたHTMLファイル）で使ってください。</p>':''}
@@ -662,7 +665,7 @@ document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
  else if(d.ti!=null){const v=d.n?+x.value:x.value;if(d.n&&isNaN(v))return R();D.tests[+d.ti][d.f]=v}
  else if(d.s!=null){const s=D.studs[+d.s];if(d.t)s.sc[d.t]=x.value.trim();else s[d.f]=x.value.trim()}
  else return;persist();R()});
-initAll();R();ghStatus();document.addEventListener('visibilitychange',()=>{if(!document.hidden)ghStatus()});
+initAll();if(ghRaw().sha&&!ghRaw().sig2&&!ghDirty())ghSet({sig2:ghSig()});R();ghStatus();document.addEventListener('visibilitychange',()=>{if(!document.hidden)ghStatus()});
 $('#home').onclick=()=>{D.view='g';persist();R();if(window.scrollTo)window.scrollTo(0,0)};
 let newVer='';
 async function chkVer(){if(window.claude||typeof location==='undefined'||!/^https?:/.test(location.protocol))return;
@@ -672,19 +675,27 @@ $('#updb').onclick=()=>location.replace(location.pathname+'?v='+encodeURICompone
 if(typeof location!=='undefined'){chkVer();setInterval(chkVer,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()})}
 /* ---- 自動保存・履歴 ---- */
 var HIST=null;
-function ghSig(){const t=JSON.stringify(ALL,(k,v)=>k==='view'||k==='gv'?undefined:v);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h+':'+t.length}
+/* 画面の表示の選び方（保存データとしては数えない） */
+const VIEW_KEYS=['view','gv','term','cls','grp','warn','kwarn','hide','qsel','xo','nvk','nvkK','nvT','clrT','shk','nbm'];
+function ghSig(){const books={};Object.entries(ALL.books).forEach(([id,bk])=>{const o={...bk};VIEW_KEYS.forEach(k=>delete o[k]);
+  /* 画面を開くと自動で補われる初期値と、自動計算の点数は、あってもなくても同じとみなす */
+  o.kkPer=o.kkPer||2;o.meta=o.meta||{year:'2026',grade:'高校1年',subject:'現代の国語'};o.cfg={...o.cfg,kk:Object.assign({units:2,force:true},(o.cfg||{}).kk||{})};
+  const comp=(o.tests||[]).filter(x=>x.comp).map(x=>x.id);if(comp.length)o.studs=o.studs.map(s=>{const sc={...s.sc};comp.forEach(i=>delete sc[i]);return{...s,sc}});
+  books[id]=o});
+ const t=JSON.stringify(books,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
+ let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h+':'+t.length}
 function ghHeld(){try{return localStorage.getItem('kanten_gh_hold')==='1'}catch(e){return false}}
 function ghHold(on){try{on?localStorage.setItem('kanten_gh_hold','1'):localStorage.removeItem('kanten_gh_hold')}catch(e){}}
 let autoBusy=false,autoAt=Date.now();
 async function ghAuto(){const c=ghc();if(autoBusy||window.claude||c.auto==='0'||!ghOK(c)||!c.sha||!ghDirty()||ghHeld())return;
  const books=Object.values(ALL.books);if(books.some(b=>b.demo)||!books.some(b=>(b.studs||[]).length))return;
  autoBusy=true;autoAt=Date.now();
- try{const sig=ghSig();if(sig===c.sig){ghClean();SYN={s:'ok'};return}
+ try{const sig=ghSig();if(sig===c.sig2){ghClean();SYN={s:'ok'};return}
   const m=await ghMeta(c);if(m.none||m.sha!==c.sha){SYN={s:'new',note:'GitHub側が更新されているため、自動保存を止めています'};return}
   const at=new Date().toISOString(),pc=c.pc||'PC';
   const r=await fetch(ghURL(c),{method:'PUT',headers:{...ghH(c),'Content-Type':'application/json'},body:JSON.stringify({message:`自動保存: ${pc} ${at}`,content:b64e(JSON.stringify({v:1,savedAt:at,savedBy:pc,all:ALL})),branch:c.branch,sha:m.sha})});
   if(!r.ok)throw new Error('GitHubの応答エラー（'+r.status+'）');
-  const j=await r.json();ghSet({sha:j.content.sha,last:at,sig});HIST=null;if(ghSig()===sig){ghClean();SYN={s:'ok'}}}
+  const j=await r.json();ghSet({sha:j.content.sha,last:at,sig2:sig});HIST=null;if(ghSig()===sig){ghClean();SYN={s:'ok'}}}
  catch(e){SYN={s:'err',note:ghErr(e)};msg('自動保存できませんでした。'+ghErr(e))}
  finally{autoBusy=false;synR()}}
 A.ghHist=async()=>{ghSync();const c=ghc();if(!ghOK(c))return msg('未入力の項目があります: '+ghMiss(c).join('、'));
