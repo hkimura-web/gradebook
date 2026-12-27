@@ -264,7 +264,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <div class="tw"><table class="ref"><thead><tr><th>No.</th><th>年</th><th>組</th><th>番</th><th>氏名</th><th>科目名</th><th>事由</th><th>単位数</th><th>備考</th></tr></thead><tbody>${it.map((x,i)=>`<tr><td>${i+1}</td><td>${x.g}</td><td>${x.cls}</td><td>${x.no}</td><td>${esc(x.name)}</td><td>${esc(x.subj)}</td><td>${esc(x.reason)}</td><td>${x.units}</td><td><input class="rp" data-rp="${esc(x.key)}" value="${esc(x.rm)}"></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">該当の生徒はいません。</p>'}
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');return R}
-const VER='2026-12-27 f（表を中央揃え・欠課時数を名前の横へ）';
+const VER='2026-12-27 g（共有用の素点を学期ごとに選択）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -354,13 +354,13 @@ function vU(){const rs=all().filter(r=>inF(r.s)),T3=[1,2,3],val=(s,k)=>s.sd&&s.s
  <div class="bar"><button class="btn p" data-a="uCsv">素点表をCSVで保存</button><button class="btn" data-a="cp" data-k="uc">素点表をコピー（スプレッドシートに貼り付け）</button></div>
  <h2>素点の平均（欠席・転出・退学を除く）</h2><div class="tw"><table class="ref sdt avg"><thead><tr><th>区分</th>${T3.map(k=>`<th>${k}学期${lkd(k)?' 🔒':''}</th>`).join('')}</tr></thead><tbody>${G.map(([l,f])=>`<tr><th>${l}</th>${T3.map(k=>{const a=avg(rs.filter(f),k);return`<td>${f1(a.m)}${a.n?`<small>（${a.n}人）</small>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
  <h2>素点の一覧</h2><div class="tw" style="max-width:780px"><table class="sdt"><colgroup><col style="width:56px"><col style="width:90px"><col style="width:180px"><col style="width:120px"><col style="width:120px"><col style="width:120px"></colgroup><thead><tr><th>組</th><th>ID</th><th>名前</th>${T3.map(k=>`<th>${k}学期の素点${lkd(k)?' 🔒':''}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>`<tr${r.s.st?' class="out"':''}><td>${esc(r.s.cls)}</td><td>${esc(r.s.id)}</td><td>${esc(r.s.name)}</td>${T3.map(k=>`<td>${cell(r.s,k)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="6">データがありません</td></tr>'}</tbody></table></div>`}
-function xData(){const o=D.xo=Object.assign({sd:true,sc:true,kk:false,cm:false,out:false},D.xo||{}),T=inc(),K=D.cfg.kan;
+function xData(){const o=D.xo=Object.assign({sc:true,kk:false,cm:false,out:false},D.xo||{}),SD=[1,2,3].filter(k=>o['s'+k]??k<=D.term),T=inc(),K=D.cfg.kan;
  const rs=all().filter(r=>inF(r.s)&&(o.out||!r.s.st)).sort((a,b)=>(+a.s.cls-+b.s.cls)||(+noOf(a.s)-+noOf(b.s)));
- const head=['組','番','氏名',...(o.sd?['素点（'+D.term+'学期）']:[]),...(o.sc?T.map(t=>t.name):[]),...K.map((k,i)=>'観点'+(i+1)+'：'+k.n),'到達度','評定',...(o.kk?['欠課時数']:[]),...(o.cm?['備考']:[])];
- const rows=rs.map(r=>{const s=r.s,c=r.c,ks=kkSt(s);return{cls:s.cls,row:[s.cls,+noOf(s)||'',s.name+(s.st?'（'+s.st+'）':''),...(o.sd?[s.fa&&s.fa[D.term]?'欠席':(s.sd&&s.sd[D.term]!=null?s.sd[D.term]:'')]:[]),
-  ...(o.sc?T.map(t=>{const v=s.sc[t.id];if(v===''||v==null)return'';const l=lt(t,v,s);return num(v)?`${v}（${l}）`:l}):[]),...c.K.map(k=>s.st?'':k.l||''),s.st||c.tot==null?'':c.tot.toFixed(1),s.st?'':c.g??'',...(o.kk?[ks?ks.k:'']:[]),...(o.cm?[CM(s)]:[])]}});
- return{o,head,rows,title:`${(D.meta||{}).year||''}年度 ${(D.meta||{}).grade||''} ${(D.meta||{}).subject||''}　${TERMS[D.term-1][1]}　成績一覧`}}
-function xPage(X,c){const rs=X.rows.filter(r=>r.cls===c),n=D.cfg.kan.length,ti=X.head.indexOf('到達度'),k0=ti-n,sc0=3+(X.o.sd?1:0);
+ const head=['組','番','氏名',...(o.kk?['欠課時数']:[]),...SD.map(k=>'素点（'+k+'学期）'),...(o.sc?T.map(t=>t.name):[]),...K.map((k,i)=>'観点'+(i+1)+'：'+k.n),'到達度','評定',...(o.cm?['備考']:[])];
+ const rows=rs.map(r=>{const s=r.s,c=r.c,ks=kkSt(s);return{cls:s.cls,row:[s.cls,+noOf(s)||'',s.name+(s.st?'（'+s.st+'）':''),...(o.kk?[ks?ks.k:'']:[]),...SD.map(k=>s.fa&&s.fa[k]?'欠席':(s.sd&&s.sd[k]!=null?s.sd[k]:'')),
+  ...(o.sc?T.map(t=>{const v=s.sc[t.id];if(v===''||v==null)return'';const l=lt(t,v,s);return num(v)?`${v}（${l}）`:l}):[]),...c.K.map(k=>s.st?'':k.l||''),s.st||c.tot==null?'':c.tot.toFixed(1),s.st?'':c.g??'',...(o.cm?[CM(s)]:[])]}});
+ return{o,SD,head,rows,title:`${(D.meta||{}).year||''}年度 ${(D.meta||{}).grade||''} ${(D.meta||{}).subject||''}　${TERMS[D.term-1][1]}　成績一覧`}}
+function xPage(X,c){const rs=X.rows.filter(r=>r.cls===c),n=D.cfg.kan.length,ti=X.head.indexOf('到達度'),k0=ti-n,sc0=3+(X.o.kk?1:0)+X.SD.length;
  const off=r=>/（(留学生|長期留学|転出|退学)）$/.test(r.row[2]);
  const cell=(v,i,r)=>{let k='';if(i===2)k='who';else if(i>=k0&&i<ti)k='kv'+(/^[ABC]$/.test(v)?' v'+v:'');else if(i===ti+1)k='hy'+(v===1||v===2?' h'+v:'');else if(i>=sc0&&i<k0){const m=String(v).match(/（([ABC])）$|^([ABC])$/);if(m)k='v'+(m[1]||m[2])}return`<td class="${k}">${esc(v)}</td>`};
  const sum=D.cfg.kan.map((x,j)=>`<span>観点${j+1} ${['A','B','C'].map(l=>`<i class="v${l}">${l} ${rs.filter(r=>!off(r)&&r.row[k0+j]===l).length}人</i>`).join('')}</span>`).join('');
@@ -368,7 +368,7 @@ function xPage(X,c){const rs=X.rows.filter(r=>r.cls===c),n=D.cfg.kan.length,ti=X
 function vX(){const X=xData(),o=X.o,cl=[...new Set(X.rows.map(r=>r.cls))];CP.xt=[X.head,...X.rows.map(r=>r.row)].map(a=>a.join('\t')).join('\n');
  const chk=(k,l)=>`<label class="chip"><input type="checkbox" data-c="xo.${k}"${o[k]?' checked':''}> ${l}</label>`;
  return`<div class="noprint"><p class="note">確定した成績を、他の先生に見せるための一覧表です。アプリそのものは、共有しません。スプレッドシート（CSV）か、PDFで出力します。表示は、成績表の「区分」「組」の選択に従います。</p>
- <div class="chips"><span class="sub">含める項目:</span>${chk('sd','素点')}${chk('sc','課題ごとの点数（ABC）')}${chk('kk','欠課時数')}${chk('cm','備考')}${chk('out','転出・退学・長期留学・留学生')}</div>
+ <div class="chips"><span class="sub">含める項目:</span><span class="sub">素点</span>${[1,2,3].map(k=>`<label class="chip"><input type="checkbox" data-c="xo.s${k}"${X.SD.includes(k)?' checked':''}> ${k}学期</label>`).join('')}<span class="sub">　その他</span>${chk('sc','課題ごとの点数（ABC）')}${chk('kk','欠課時数')}${chk('cm','備考')}${chk('out','転出・退学・長期留学・留学生')}</div>
  <div class="bar"><button class="btn p" data-a="xCsv">CSVで保存（Excel・スプレッドシート用）</button><button class="btn" data-a="cp" data-k="xt">コピー（スプレッドシートに貼り付け）</button><button class="btn p" data-a="xPrint">印刷／PDFにする</button></div>
  <p class="sub">PDFにするときは、「印刷／PDFにする」を押して、印刷の画面で、プリンターに「PDFに保存」を選びます。組ごとにページが分かれます。</p></div>
  ${cl.length?cl.map(c=>xPage(X,c)).join(''):'<p class="note noprint">データがありません。</p>'}
