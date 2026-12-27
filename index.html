@@ -80,6 +80,15 @@ button.chip{font:inherit;color:var(--ink);cursor:pointer}
 #nav .sb{border:0;background:none;padding:7px 14px;border-radius:7px;cursor:pointer;font:inherit;color:var(--mu)}#nav .sb:hover{background:var(--bg)}
 #nav .sb.on{background:var(--acf);color:var(--ac);font-weight:700}
 .sdt{width:auto;min-width:560px;table-layout:fixed}.sdt th,.sdt td{text-align:center}.sdt th:nth-child(3),.sdt td:nth-child(3){text-align:left}.sdt.avg th:first-child,.sdt.avg td:first-child{text-align:left}.sdt.avg{min-width:520px}
+.L{min-width:1.9em;font-size:13px;font-weight:700;border:1px solid currentColor;line-height:1.5}
+.sv{font-size:14px}.sv th{text-align:center;border:1px solid var(--ln);white-space:normal;color:var(--ink);font-weight:700;background:var(--acf)}
+.sv td{text-align:center;border:1px solid var(--ln);padding:5px 8px}.sv td.who{text-align:left;font-weight:700}
+.sv tbody tr:nth-child(5n) td{border-bottom:2px solid var(--mu)}
+.sv td.vA,.lg .vA{background:var(--Af);color:var(--A)}.sv td.vB,.lg .vB{background:var(--Bf);color:var(--B)}.sv td.vC,.lg .vC{background:var(--Cf);color:var(--C)}
+.sv td.kv{font-size:18px;font-weight:700;min-width:4.5em}.sv td.hy{font-size:19px;font-weight:700}.sv td.h1,.sv td.h2{background:var(--Cf);color:var(--C)}
+.sv tr.off td{color:var(--mu)}.lg{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:0 0 6px;font-size:13px}.lg i{font-style:normal;font-weight:700;border-radius:4px;padding:0 8px;margin-right:4px}
+@media print{:root,:root[data-theme]{--ink:#000;--mu:#444;--ln:#999;--acf:#e8eef8;--A:#14603a;--Af:#d5eede;--B:#7a4c00;--Bf:#fbeabf;--C:#96241d;--Cf:#f8d3d0;--pn:#fff}
+.sv,.lg{-webkit-print-color-adjust:exact;print-color-adjust:exact}.sv{font-size:11px}.sv td{padding:2px 4px}.sv td.kv,.sv td.hy{font-size:13px}.sv thead{display:table-header-group}.sv tr{break-inside:avoid}}
 </style></head><body>
 <header>
 <div class="top"><div><h1 id="ttl">観点別評価 成績処理</h1><p class="sub">点数を入れると、課題ごとのABC → 観点別ABC → 5段階評定まで、自動で計算します。</p></div>
@@ -247,7 +256,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <div class="tw"><table class="ref"><thead><tr><th>No.</th><th>年</th><th>組</th><th>番</th><th>氏名</th><th>科目名</th><th>事由</th><th>単位数</th><th>備考</th></tr></thead><tbody>${it.map((x,i)=>`<tr><td>${i+1}</td><td>${x.g}</td><td>${x.cls}</td><td>${x.no}</td><td>${esc(x.name)}</td><td>${esc(x.subj)}</td><td>${esc(x.reason)}</td><td>${x.units}</td><td><input class="rp" data-rp="${esc(x.key)}" value="${esc(x.rm)}"></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">該当の生徒はいません。</p>'}
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');return R}
-const VER='2026-12-27 b（不具合3件の修正・状態に留学生を追加）';
+const VER='2026-12-27 c（共有用の一覧をABC色分け）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -340,13 +349,18 @@ function xData(){const o=D.xo=Object.assign({sd:true,sc:true,kk:false,cm:false,o
  const rows=rs.map(r=>{const s=r.s,c=r.c,ks=kkSt(s);return{cls:s.cls,row:[s.cls,+noOf(s)||'',s.name+(s.st?'（'+s.st+'）':''),...(o.sd?[s.fa&&s.fa[D.term]?'欠席':(s.sd&&s.sd[D.term]!=null?s.sd[D.term]:'')]:[]),
   ...(o.sc?T.map(t=>{const v=s.sc[t.id];if(v===''||v==null)return'';const l=lt(t,v,s);return num(v)?`${v}（${l}）`:l}):[]),...c.K.map(k=>s.st?'':k.l||''),s.st||c.tot==null?'':c.tot.toFixed(1),s.st?'':c.g??'',...(o.kk?[ks?ks.k:'']:[]),...(o.cm?[CM(s)]:[])]}});
  return{o,head,rows,title:`${(D.meta||{}).year||''}年度 ${(D.meta||{}).grade||''} ${(D.meta||{}).subject||''}　${TERMS[D.term-1][1]}　成績一覧`}}
+function xPage(X,c){const rs=X.rows.filter(r=>r.cls===c),n=D.cfg.kan.length,ti=X.head.indexOf('到達度'),k0=ti-n,sc0=3+(X.o.sd?1:0);
+ const off=r=>/（(留学生|長期留学|転出|退学)）$/.test(r.row[2]);
+ const cell=(v,i,r)=>{let k='';if(i===2)k='who';else if(i>=k0&&i<ti)k='kv'+(/^[ABC]$/.test(v)?' v'+v:'');else if(i===ti+1)k='hy'+(v===1||v===2?' h'+v:'');else if(i>=sc0&&i<k0){const m=String(v).match(/（([ABC])）$|^([ABC])$/);if(m)k='v'+(m[1]||m[2])}return`<td class="${k}">${esc(v)}</td>`};
+ const sum=D.cfg.kan.map((x,j)=>`<span>観点${j+1} ${['A','B','C'].map(l=>`<i class="v${l}">${l} ${rs.filter(r=>!off(r)&&r.row[k0+j]===l).length}人</i>`).join('')}</span>`).join('');
+ return`<div class="xp"><h3 style="margin:14px 0 6px">${esc(X.title)}　${esc(c)}組</h3><div class="lg">${sum}</div><div class="tw"><table class="sv"><thead><tr>${X.head.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>`<tr${off(r)?' class="off"':''}>${r.row.map((v,i)=>cell(v,i,r)).join('')}</tr>`).join('')}</tbody></table></div></div>`}
 function vX(){const X=xData(),o=X.o,cl=[...new Set(X.rows.map(r=>r.cls))];CP.xt=[X.head,...X.rows.map(r=>r.row)].map(a=>a.join('\t')).join('\n');
  const chk=(k,l)=>`<label class="chip"><input type="checkbox" data-c="xo.${k}"${o[k]?' checked':''}> ${l}</label>`;
  return`<div class="noprint"><p class="note">確定した成績を、他の先生に見せるための一覧表です。アプリそのものは、共有しません。スプレッドシート（CSV）か、PDFで出力します。表示は、成績表の「区分」「組」の選択に従います。</p>
  <div class="chips"><span class="sub">含める項目:</span>${chk('sd','素点')}${chk('sc','課題ごとの点数（ABC）')}${chk('kk','欠課時数')}${chk('cm','備考')}${chk('out','転出・退学・長期留学・留学生')}</div>
  <div class="bar"><button class="btn p" data-a="xCsv">CSVで保存（Excel・スプレッドシート用）</button><button class="btn" data-a="cp" data-k="xt">コピー（スプレッドシートに貼り付け）</button><button class="btn p" data-a="xPrint">印刷／PDFにする</button></div>
  <p class="sub">PDFにするときは、「印刷／PDFにする」を押して、印刷の画面で、プリンターに「PDFに保存」を選びます。組ごとにページが分かれます。</p></div>
- ${cl.length?cl.map(c=>`<div class="xp"><h3 style="margin:14px 0 6px">${esc(X.title)}　${c}組</h3><div class="tw"><table class="ref"><thead><tr>${X.head.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${X.rows.filter(r=>r.cls===c).map(r=>`<tr>${r.row.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join(''):'<p class="note noprint">データがありません。</p>'}
+ ${cl.length?cl.map(c=>xPage(X,c)).join(''):'<p class="note noprint">データがありません。</p>'}
  <p class="sub" style="margin-top:8px">作成日: ${new Date().toLocaleDateString('ja-JP')}</p>`}
 const A2={
  lk:e=>{const k=+e.dataset.k;D.lock=D.lock||{};if(!D.lock[k]){D.lock[k]=true;persist();R();return msg(`${k}学期をロックしました。点数・基準・素点は、変更できなくなりました。`)}
