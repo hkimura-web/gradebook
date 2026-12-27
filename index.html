@@ -100,8 +100,10 @@ th,td,td.n,th.fx,tr.gh th.fx{text-align:center}.sc{text-align:center}td.cm,td.pc
 #done>div{background:var(--pn);border:3px solid var(--A);border-radius:12px;padding:18px 24px;max-width:34em;max-height:80vh;overflow:auto;text-align:center}#done h2{margin:0 0 8px;font-size:21px;color:var(--A)}#done.ng>div{border-color:var(--C)}#done.ng h2{color:var(--C)}
 .distrow.hl{background:color-mix(in srgb,#3fae6a 10%,transparent);border:1px solid color-mix(in srgb,#3fae6a 45%,transparent);border-left-width:8px;border-radius:8px;padding:8px 12px}
 .distrow.hl .dl{color:var(--ink);font-size:1.08em;font-weight:700}
+#ask{position:fixed;inset:0;z-index:100;background:rgba(10,18,30,.45);display:flex;align-items:center;justify-content:center;padding:16px}#ask[hidden]{display:none}#ask>div{background:var(--pn);border:3px solid var(--ac);border-radius:12px;padding:18px 24px;max-width:30em;text-align:center}#ask h2{margin:0 0 8px;font-size:21px}
 </style></head><body>
 <div id="done" role="alertdialog" aria-modal="true" aria-labelledby="doneh" hidden><div><h2 id="doneh"></h2><p id="donet"></p><button class="btn p" id="doneb">閉じる</button><p class="sub">画面のどこをクリックしても閉じます。</p></div></div>
+<div id="ask" role="dialog" aria-modal="true" aria-labelledby="askh" hidden><div><h2 id="askh">同期しますか？</h2><p id="askt"></p><button class="btn p" id="asky">同期する</button> <button class="btn" id="askn">やめる</button></div></div>
 <header>
 <div id="upd" role="alert" hidden><span>新しいバージョンがあります。</span><button class="btn" id="updb">更新する</button></div>
 <h1 class="brand"><button id="home" title="トップページ（成績表）に戻る">観点別評価算出システム</button></h1>
@@ -208,7 +210,7 @@ function blRows(tp,rs){rs=rs||all();const idx=n=>tp.head0.findIndex(x=>NF(x).end
  if(miss)warn.push(`素点が空欄で、欠席でもない生徒 ${miss}人`);return{rows,warn}}
 const blCSV=(tp,rs)=>{const b=blRows(tp,rs);return{txt:toCSV([tp.head0,tp.head1,...b.rows])+'\r\n',warn:b.warn}};
 async function expB(){const T=(D.bl||[]).filter(t=>t.term===D.term&&t.cls);if(!T.length)return msg('いまの集計範囲と同じ学期のひな形CSVがありません。');const rs=all();
- for(const tp of T)await dl('成績入力_1年'+tp.cls+'組_'+((D.meta||{}).subject||'')+'_'+ymd()+'.csv',blCSV(tp,rs).txt)}
+ for(const tp of T)await dl('成績入力_'+(isJHS()?'中学':'')+(NF((D.meta||{}).grade||'').match(/\d/)||['1'])[0]+'年'+tp.cls+'組_'+((D.meta||{}).subject||'')+'_'+ymd()+'.csv',blCSV(tp,rs).txt)}
 function vB(){const BL=D.bl||[],L=all().filter(r=>inF(r.s)),t=curQ();
  const tl=[['','取り込まない'],...D.tests.filter(x=>!x.comp).map(x=>[x.id,x.name])],kl=[['','取り込まない'],...(t?[['comp','小テスト合成の期末知識']]:[]),...D.tests.filter(x=>!x.comp).map(x=>[x.id,x.name])],kv=D.nvkK?D.nvkK:(t?'comp':'');
  const rs=all(),tp=BL.map(b=>{const ok=b.term===D.term&&b.cls,w=ok?blRows(b,rs).warn:[];
@@ -252,6 +254,10 @@ function cp(e){const t=CP[e.dataset.k];if(t==null)return;const ok=()=>msg('コ�
   const b=$('#cpbox');if(b){b.style.display='block';b.value=t;b.focus&&b.focus();b.select&&b.select()}msg('自動でコピーできませんでした。下の枠の文字を全選択して、コピーしてください。')};
  const h=CPH[e.dataset.k];
  try{if(h&&navigator.clipboard&&window.ClipboardItem)navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]).then(ok,fb);else if(typeof navigator!=='undefined'&&navigator.clipboard)navigator.clipboard.writeText(t).then(ok,fb);else fb()}catch(_){fb()}}
+const GRADES=['中学1年','中学2年','中学3年','高校1年','高校2年','高校3年'];
+const isJHS=()=>/中/.test((D.meta||{}).grade||'');
+let NEWGR=null;
+const gradeOpts=(v,list=GRADES)=>[...new Set([...list,...(v?[v]:[])])].map(g=>`<option value="${esc(g)}"${g===v?' selected':''}>${esc(g)}</option>`).join('');
 const GRD=m=>{const g=NF(m.grade||''),n=(g.match(/\d/)||['1'])[0];return(/中/.test(g)?'J':'S')+n};
 function withBook(k,term,fn){const sv=D;D=ALL.books[k];KC();D.kkPer=D.kkPer||2;D.meta=D.meta||{};const t0=D.term;D.term=term;try{return fn()}finally{D.term=t0;D=sv}}
 const nm1=s=>s.name.replace(/\u3000/g,' ');
@@ -300,7 +306,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 g（評定分布と表示中を薄いグリーンに）';
+const VER='2026-12-28 h（中高6学年に対応・同期前の確認）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -425,10 +431,10 @@ const A2={
  xPrint:()=>{if(typeof window!=='undefined'&&window.claude)return msg('PDFにするには、GitHubに置いたアプリのページで、このボタンを押してください（Claude上のページでは、印刷できません）。');window.print()},
  addBook:()=>{const nm=(($('#nsj')||{}).value||'').trim(),gr=(($('#ngr')||{}).value||'').trim(),mode=D.nbm||'cfg';if(!nm)return msg('科目名を入力してください。');
   const mt=D.meta||{};let nb;
-  if(mode==='empty')nb={dv:5,demo:false,meta:{year:mt.year||'',grade:gr||mt.grade||'',subject:nm,gle:mt.gle||['6']},cfg:CFG(),tests:[],studs:[],bl:[],term:D.term,view:'g',cls:'',grp:''};
-  else{nb=JSON.parse(JSON.stringify(D));nb.meta={...nb.meta,subject:nm,grade:gr||nb.meta.grade};nb.lock={};nb.bl=[];nb.demo=false;nb.dv=5;nb.qsel='';nb.nvk='';nb.nvkK='';nb.warn=false;nb.kwarn=false;
+  if(mode==='empty')nb={dv:5,demo:false,meta:{year:mt.year||'',grade:gr||mt.grade||'',subject:nm,gle:/中/.test(gr)?[]:isJHS()?['6']:mt.gle||['6']},cfg:CFG(),tests:[],studs:[],bl:[],term:D.term,view:'g',cls:'',grp:''};
+  else{nb=JSON.parse(JSON.stringify(D));nb.meta={...nb.meta,subject:nm,grade:gr||nb.meta.grade,gle:/中/.test(gr)?[]:isJHS()?['6']:nb.meta.gle};nb.lock={};nb.bl=[];nb.demo=false;nb.dv=5;nb.qsel='';nb.nvk='';nb.nvkK='';nb.warn=false;nb.kwarn=false;
    nb.studs=mode==='all'?nb.studs.map(s=>({id:s.id,cls:s.cls,name:s.name,st:s.st||'',sp:s.sp,sc:{},sd:{},fa:{}})):[]}
-  const id='b'+Date.now().toString(36);ALL.books[id]=nb;ALL.cur=id;D=nb;persist();R();msg(`科目「${nm}」を追加しました。「課題と基準」と「評価ルール」で、課題・基準・重みを設定してください。`)}};
+  const id='b'+Date.now().toString(36);ALL.books[id]=nb;ALL.cur=id;D=nb;NEWGR=null;persist();R();msg(`科目「${nm}」を追加しました。「課題と基準」と「評価ルール」で、課題・基準・重みを設定してください。`)}};
 function impSd(texts){if(noRoster())return;const rows=parseCSV(texts[0]||'').filter(r=>r.some(x=>x.trim()!==''));if(!rows.length)return msg('ファイルが空です。');
  const H=rows[0].map(x=>x.trim()),ix=n=>H.indexOf(n),iT=ix('学期'),iC=ix('組'),iN=ix('番号'),iM=ix('氏名'),iP=ix('素点'),iF=ix('欠席');
  if(iT<0||iC<0||iN<0||iP<0)return msg('素点CSVの形式が違います。見出しに「学期」「組」「番号」「素点」が必要です。');
@@ -443,20 +449,22 @@ const FW={cls:56,id:96,nm:140};
 const KC=()=>D.cfg.kk=Object.assign({units:2,force:true},D.cfg.kk||{});
 const KW=[13,27,35],KPN=['1学期まで（13週）','2学期まで（27週）','学年（35週）'];
 const kkLim=(u,p,d)=>Math.floor(u*KW[p-1]/d+1e-9)+1;
-function kkSt(s){const c=KC(),a=s.ab;if(!a)return null;const p=D.kkPer||2,u=c.units,k=a.kk,sp=!!s.sp,A=kkLim(u,3,sp?3:5),warn=sp?kkLim(u,p,5):kkLim(u,p,7),dang=sp?kkLim(u,p,3):kkLim(u,p,5);
+function kkSt(s){const c=KC(),a=s.ab;if(!a)return null;const p=D.kkPer||2,u=c.units,k=a.kk,sp=!!s.sp;
+ if(isJHS())return{k,u,p,jhs:true,A:Infinity,warn:Infinity,dang:Infinity,lvl:0,sev:0,margin:Infinity};
+ const A=kkLim(u,3,sp?3:5),warn=sp?kkLim(u,p,5):kkLim(u,p,7),dang=sp?kkLim(u,p,3):kkLim(u,p,5);
  return{k,u,p,A,warn,dang,lvl:k>=dang?2:k>=warn?1:0,sev:k>=A?3:0,margin:A-1-k}}
 const kkNm=x=>x.slice(0,8).map(r=>`${r.s.cls}組 ${r.s.name}（${(kkSt(r.s)||{}).k}時間）`).join('、')+(x.length>8?' ほか':'');
 const kkBanner=(a,d,w)=>a.length||d.length||w.length?`<div class="alert"><b>欠課時数 アウト（単位不認定）: ${a.length}人</b>${a.length?'（'+kkNm(a)+'）':''}　<b class="o">危険: ${d.length}人</b>${d.length?'（'+kkNm(d)+'）':''}　<b class="o">注意: ${w.length}人</b>${w.length?'（'+kkNm(w)+'）':''}${a.length?'<br>年間の基準に達しており、単位の修得が認められません。学校への報告が必要です。':''}</div>`:'';
-const kkCell=s=>{const k=kkSt(s);if(!k)return'<td class="n">–</td>';return`<td class="n k${k.lvl}" title="${k.u}単位 ${KPN[k.p-1]}：注意${k.warn}時間以上／危険${k.dang}時間以上／年間${k.A}時間以上で単位不認定${s.sp?'（3分の1申請あり）':''}">${k.k}<small> /${k.A-1}</small>${s.sp?' <small>1/3</small>':''}</td>`};
+const kkCell=s=>{const k=kkSt(s);if(!k)return'<td class="n">–</td>';if(k.jhs)return`<td class="n k0">${k.k}</td>`;return`<td class="n k${k.lvl}" title="${k.u}単位 ${KPN[k.p-1]}：注意${k.warn}時間以上／危険${k.dang}時間以上／年間${k.A}時間以上で単位不認定${s.sp?'（3分の1申請あり）':''}">${k.k}<small> /${k.A-1}</small>${s.sp?' <small>1/3</small>':''}</td>`};
 function vK(){const c=KC(),p=D.kkPer||2,u=c.units,L0=D.studs.map((s,i)=>({s,i,k:kkSt(s)})).filter(r=>inF(r.s));
  const act=L0.filter(r=>!r.s.st&&r.k),A3=act.filter(r=>r.k.sev===3),D2=act.filter(r=>r.k.lvl===2&&r.k.sev<3),W1=act.filter(r=>r.k.lvl===1),L=D.kwarn?act.filter(r=>r.k.lvl>0):L0;
  const S3=[`style="left:0;width:56px;min-width:56px;max-width:56px"`,`style="left:56px;width:96px;min-width:96px;max-width:96px"`,`style="left:152px;width:140px;min-width:140px;max-width:140px"`];
- return`<p class="note">ブレンドの出欠内訳CSV（科目別・4月から現在まで）を読み込むと、欠課時数が出ます。基準は「欠課早見表」のタブの表と同じです。<br>${u}単位・${KPN[p-1]}：一般の生徒は、注意 ${kkLim(u,p,7)}時間以上、危険 ${kkLim(u,p,5)}時間以上、年間 ${kkLim(u,3,5)}時間以上で単位不認定。3分の1申請の生徒は、注意 ${kkLim(u,p,5)}時間以上、危険 ${kkLim(u,p,3)}時間以上、年間 ${kkLim(u,3,3)}時間以上で単位不認定です。</p>
+ return`${isJHS()?'<p class="note">ブレンドの出欠内訳CSV（科目別）を読み込むと、欠課時数が出ます。中学は、単位認定の判定（注意・危険・アウト）をしません。</p>':`<p class="note">ブレンドの出欠内訳CSV（科目別・4月から現在まで）を読み込むと、欠課時数が出ます。基準は「欠課早見表」のタブの表と同じです。<br>${u}単位・${KPN[p-1]}：一般の生徒は、注意 ${kkLim(u,p,7)}時間以上、危険 ${kkLim(u,p,5)}時間以上、年間 ${kkLim(u,3,5)}時間以上で単位不認定。3分の1申請の生徒は、注意 ${kkLim(u,p,5)}時間以上、危険 ${kkLim(u,p,3)}時間以上、年間 ${kkLim(u,3,3)}時間以上で単位不認定です。</p>`}
  ${kkBanner(A3,D2,W1)}
  <div class="chips"><span class="chip">この科目の単位数 ${sel([1,2,3,4,5,6,7,8].map(n=>[n,n+'単位']),u,'data-c="cfg.kk.units" data-n="1"')}</span><span class="chip">データの時点 ${sel([[1,KPN[0]],[2,KPN[1]],[3,KPN[2]]],p,'data-c="kkPer" data-n="1"')}</span><label class="chip"><input type="checkbox" data-c="cfg.kk.force"${c.force?' checked':''}> 年間の基準に達した生徒は、観点別C・評定1にする（1・2学期）</label></div>
  <div class="bar"><button class="btn p" data-a="impK">出欠CSV（ブレンド）を読み込む</button><label class="chip"><input type="checkbox" data-c="kwarn"${D.kwarn?' checked':''}> 注意・危険・アウトだけ表示</label></div>
  <div class="tw"><table><thead><tr><th class="fx" ${S3[0]}>組</th><th class="fx" ${S3[1]}>ID</th><th class="fx" ${S3[2]}>名前</th>${['総授業','出席','欠席','遅刻','早退','換算欠席','忌引','出停','公欠','留学'].map(x=>`<th>${x}</th>`).join('')}<th>欠課時数</th><th>注意</th><th>危険</th><th>年間アウト</th><th>アウトまで</th><th>3分の1申請</th><th>判定</th></tr></thead><tbody>
- ${L.map(({s,i,k})=>{const a=s.ab||{},cl=s.st?'out':k&&k.lvl===2?'r1':k&&k.lvl===1?'r2':'';return`<tr${cl?` class="${cl}"`:''}><td class="fx" ${S3[0]}>${esc(s.cls)}</td><td class="fx" ${S3[1]}>${esc(s.id)}</td><td class="fx" ${S3[2]}>${esc(s.name)}</td>${['tot','att','abs','late','early','conv','mourn','susp','pub','study'].map(f=>`<td class="n">${a[f]||''}</td>`).join('')}<td class="n k${k&&!s.st?k.lvl:''}"><b>${k?k.k:'–'}</b></td><td class="n">${k?k.warn+'以上':''}</td><td class="n">${k?k.dang+'以上':''}</td><td class="n">${k?k.A+'以上':''}</td><td class="n">${k?(k.margin>=0?'あと'+k.margin+'時間':'—'):''}</td><td><input type="checkbox" data-sp="${i}"${s.sp?' checked':''}></td><td>${s.st?'':k?(k.sev===3?'アウト（単位不認定）':['','注意','危険'][k.lvl]):'未取得'}</td></tr>`}).join('')}</tbody></table></div>
+ ${L.map(({s,i,k})=>{const a=s.ab||{},cl=s.st?'out':k&&k.lvl===2?'r1':k&&k.lvl===1?'r2':'';return`<tr${cl?` class="${cl}"`:''}><td class="fx" ${S3[0]}>${esc(s.cls)}</td><td class="fx" ${S3[1]}>${esc(s.id)}</td><td class="fx" ${S3[2]}>${esc(s.name)}</td>${['tot','att','abs','late','early','conv','mourn','susp','pub','study'].map(f=>`<td class="n">${a[f]||''}</td>`).join('')}<td class="n k${k&&!s.st?k.lvl:''}"><b>${k?k.k:'–'}</b></td><td class="n">${k&&!k.jhs?k.warn+'以上':''}</td><td class="n">${k&&!k.jhs?k.dang+'以上':''}</td><td class="n">${k&&!k.jhs?k.A+'以上':''}</td><td class="n">${k&&!k.jhs?(k.margin>=0?'あと'+k.margin+'時間':'—'):''}</td><td><input type="checkbox" data-sp="${i}"${s.sp?' checked':''}></td><td>${s.st?'':k?(k.sev===3?'アウト（単位不認定）':['','注意','危険'][k.lvl]):'未取得'}</td></tr>`}).join('')}</tbody></table></div>
  <p class="sub">欠課時数は、ブレンドの「欠課合計」の列です。公欠・忌引・出停は欠課に入りません。「アウトまで」は、年間の基準に達するまでの、あと何時間かを表します。</p>`}
 function vR(){const c=KC(),u=c.units,cell=(n,p,d,red)=>`<td${red?' class="rd"':''}>${kkLim(n,p,d)}</td>`;
  return`<p class="note">高等学校生適用欠課時数早見表です。表の数字は、1/7・1/5・1/3を超えた欠課時数（この数字以上で超えたことになる時数）です。いま設定している単位数（${u}単位）の行に色が付きます。</p>
@@ -519,13 +527,13 @@ function vS(){const c=D.cfg,n=(p,v,w)=>`<input class="w2" style="width:${w||4}em
  const g={1:[],2:[],3:[],4:[],5:[]},mt=D.meta||{};
  for(const a of'ABC')for(const b of'ABC')for(const d of'ABC'){const K=[a,b,d].map(l=>({l})),r=fin(K,c);g[r.g].push(a+b+d)}
  return`<div class="grid">
- <div class="card"><b>科目の情報（画面の見出し）</b><label>年度<input class="w2" style="width:5em" data-c="meta.year" value="${esc(mt.year)}"></label><label>学年<input style="width:8em" data-c="meta.grade" value="${esc(mt.grade)}"></label><label>科目<input style="width:10em" data-c="meta.subject" value="${esc(mt.subject)}"></label></div>
+ <div class="card"><b>科目の情報（画面の見出し）</b><label>年度<input class="w2" style="width:5em" data-c="meta.year" value="${esc(mt.year)}"></label><label>学年<select data-c="meta.grade">${gradeOpts(mt.grade)}</select></label><label>科目<input style="width:10em" data-c="meta.subject" value="${esc(mt.subject)}"></label></div>
  <div class="card"><b>観点と重み</b>${c.kan.map((k,i)=>`<label>観点${i+1}<span><input data-c="cfg.kan.${i}.n" value="${esc(k.n)}" style="width:10em"> ${n('cfg.kan.'+i+'.w',k.w,3)}</span></label>`).join('')}<label>未入力の観点は除いて計算<input type="checkbox" data-c="cfg.renorm"${c.renorm?' checked':''}></label></div>
  <div class="card"><b>ABCの点数</b><label>A${n('cfg.pt.A',c.pt.A)}</label><label>B${n('cfg.pt.B',c.pt.B)}</label><label>C${n('cfg.pt.C',c.pt.C)}</label></div>
  <div class="card"><b>観点別ABCの境界（達成率%）</b><label>A以上${n('cfg.kA',c.kA)}</label><label>B以上${n('cfg.kB',c.kB)}</label></div>
  <div class="card"><b>評定の境界（到達度）</b>${[2,3,4,5].map((g,i)=>`<label>評定${g}以上${n('cfg.cuts.'+i,c.cuts[i])}</label>`).join('')}</div>
  <div class="card"><b>新しい課題の初期値（%）</b><label>A線${n('cfg.dA',c.dA)}</label><label>B線${n('cfg.dB',c.dB)}</label><button class="btn" data-a="applyDef">全課題に適用</button></div></div>
- <h2>科目を追加する</h2><div class="card" style="max-width:42em"><label>科目名<input id="nsj" style="width:14em" placeholder="例: 論理国語"></label><label>学年<input id="ngr" style="width:10em" value="${esc(mt.grade)}"></label><label>作り方 ${sel([['cfg','いまの科目の設定をコピー（課題・基準・重み。名簿と点数は空）'],['all','設定と名簿をコピー（点数は空）'],['empty','空から作る']],D.nbm||'cfg','data-nbm="1"')}</label><button class="btn p" data-a="addBook">科目を追加</button><p class="sub" style="margin:6px 0 0">追加すると、画面の上の「科目」から切り替えられます。観点の名前・重み、課題、基準は、追加したあとで設定します。</p></div>
+ <h2>科目を追加する</h2><div class="card" style="max-width:42em"><label>科目名<input id="nsj" style="width:14em" placeholder="例: 論理国語"></label><label>学年<select id="ngr">${gradeOpts(NEWGR||mt.grade)}</select></label><label>作り方 ${sel([['cfg','いまの科目の設定をコピー（課題・基準・重み。名簿と点数は空）'],['all','設定と名簿をコピー（点数は空）'],['empty','空から作る']],D.nbm||'cfg','data-nbm="1"')}</label><button class="btn p" data-a="addBook">科目を追加</button><p class="sub" style="margin:6px 0 0">追加すると、画面の上の「科目」から切り替えられます。観点の名前・重み、課題、基準は、追加したあとで設定します。</p></div>
  <h2>評定早見表</h2><p class="sub">並びは「観点1・観点2・観点3」の評価です（例 ABB＝知識A・思判表B・主体性B）。上の設定を変えるとここも変わります。</p>
  <div class="card">${[5,4,3,2,1].map(k=>`<p style="margin:4px 0"><b>評定${k}</b>　${g[k].length?g[k].map(x=>`<span class="chip">${x}</span>`).join(' '):'<span class="sub">なし</span>'}</p>`).join('')}</div>`}
 function vC(){const L=[],T=inc(),ids={};
@@ -580,7 +588,7 @@ function R(){recomp();KC();D.kkPer=D.kkPer||2;D.meta=D.meta||{year:'2026',grade:
  $('#cls').innerHTML=['<option value="">すべて</option>',...cs.map(x=>`<option${x==D.cls?' selected':''}>${esc(x)}</option>`)].join('');
  $('#grp').innerHTML=[['','すべて'],['スタンダード','スタンダード（1〜5組）'],['GLE','GLE（6組）']].map(([k,l])=>`<option value="${k}"${k===(D.grp||'')?' selected':''}>${l}</option>`).join('');
  {const gv=b=>(b.meta||{}).grade||'',cur=gv(D),ks=Object.keys(ALL.books),list=ks.filter(k=>gv(ALL.books[k])===cur),sj=k=>(ALL.books[k].meta||{}).subject||k;
- $('#gr').innerHTML=[...new Set(ks.map(k=>gv(ALL.books[k])))].sort((a,b)=>a.localeCompare(b,'ja',{numeric:true})).map(g=>`<option value="${esc(g)}"${g===cur?' selected':''}>${esc(g||'学年未設定')}</option>`).join('');
+ $('#gr').innerHTML=[...new Set([...GRADES,cur])].map(g=>`<option value="${esc(g)}"${g===cur?' selected':''}>${esc(g||'学年未設定')}${ks.some(k=>gv(ALL.books[k])===g)?'':'（科目なし）'}</option>`).join('');
  $('#bk').innerHTML=list.map(k=>{const y=list.filter(o=>sj(o)===sj(k)).length>1?'（'+((ALL.books[k].meta||{}).year||'')+'年度）':'';return`<option value="${k}"${k===ALL.cur?' selected':''}>${esc(sj(k)+y)}</option>`}).join('')}
  {const ai=Math.max(0,gOf(D.view));$('#nav').innerHTML=`<div class="grp">${GROUPS.map((g,i)=>`<button class="gb${i===ai?' on':''}" data-g="${i}">${g[1]} ${g[0]}</button>`).join('')}</div><div class="sr">${GROUPS[ai][2].map(t=>`<button class="sb${t[0]===D.view?' on':''}" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`}
  w.innerHTML=V[D.view]();const t2=w.querySelector('.tw');if(t2){t2.scrollLeft=p[0];t2.scrollTop=p[1]}}
@@ -665,7 +673,7 @@ Object.assign(A,{
  expJ:()=>dl('バックアップ_'+ymd()+'.json',JSON.stringify(ALL))});
 Object.assign(A,A2,{impSd:()=>$('#fs').click(),clrSd:()=>{const t=+(D.clrT||0);if(!t)return msg('消す学期を選んでください。');if(lkd(t))return lkMsg(t);if(Date.now()-(LKARM['c'+t]||0)>8000){LKARM['c'+t]=Date.now();return msg(`${t}学期の素点と欠席の記録を、全員分消します。よければ、8秒以内にもう一度押してください。`)}LKARM['c'+t]=0;snap();D.studs.forEach(s=>{if(s.sd)delete s.sd[t];if(s.fa)delete s.fa[t]});persist();R();msg(`${t}学期の素点と欠席の記録を消しました。`)},impSheet,impRoster:()=>$('#fr').click(),ghSave,ghLoad,ghChk:async()=>{ghSync();const c=ghc();if(!ghOK(c))return msg('未入力の項目があります: '+ghMiss(c).join('、')+'。');msg('確認しています…');await ghStatus();msg({ok:'GitHubに接続できました。データは、GitHubと同じです。',dirty:'GitHubに接続できました。'+(SYN.note||'このPCに、未保存の変更があります。'),new:'GitHubに接続できました。'+(SYN.note||''),err:SYN.note||'接続できませんでした。',none:'未設定です。'}[SYN.s]||'確認しました。')},cp:cp,impBl:()=>$('#fb').click(),expB:expB,impK:()=>$('#fk').click(),tgl:e=>{D.hide=D.hide||{};D.hide[e.dataset.k]=!D.hide[e.dataset.k];persist();R()},
  pre:e=>{const P={all:[],gc:['id','tt1','tt2','tt3','kan','tot','rk','st'],kg:['id','tt1','tt2','tt3','tot','rk','cm','st'],res:['id','tt1','tt2','tt3','sd','kan','tot','rk','cm','st']};D.hide=Object.fromEntries(P[e.dataset.k].map(k=>[k,true]));persist();R()}});
-document.addEventListener('click',e=>{if(e.target.closest('#syn')){if(SYN.s==='dirty'&&ghOK(ghc()))quickSave();else{D.view='y';persist();R()}return}const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b);const g=e.target.closest('[data-g]');if(g){const i=+g.dataset.g;D.view=(D.gv&&D.gv[i])||GROUPS[i][2][0][0];persist();R();return}const v=e.target.closest('[data-v]');if(v){D.view=v.dataset.v;const gi=gOf(D.view);if(gi>=0){D.gv=D.gv||{};D.gv[gi]=D.view}persist();R()}});
+document.addEventListener('click',e=>{if(e.target.closest('#syn')){if(SYN.s==='dirty'&&ghOK(ghc())){$('#askt').textContent=ghHeld()?'過去の版に戻した内容を、GitHubに保存します。':'このPCの変更を、GitHubに保存します。';$('#ask').hidden=false}else{D.view='y';persist();R()}return}const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b);const g=e.target.closest('[data-g]');if(g){const i=+g.dataset.g;D.view=(D.gv&&D.gv[i])||GROUPS[i][2][0][0];persist();R();return}const v=e.target.closest('[data-v]');if(v){D.view=v.dataset.v;const gi=gOf(D.view);if(gi>=0){D.gv=D.gv||{};D.gv[gi]=D.view}persist();R()}});
 document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
  const blk=(()=>{const tf=id=>D.tests.find(z=>z.id===id);let t;
   if(d.s!=null&&d.t){t=tf(d.t);if(t&&lkd(t.term))return t.term}
@@ -675,7 +683,8 @@ document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
   if(d.q||d.ek||d.qd!=null||d.qt){t=tf(d.q||d.ek||d.qt)||curQ();if(t&&lkd(t.term))return t.term}
   if(d.c&&/^(cfg\.)?(kan|pt|kA|kB|cuts|renorm)(\.|$)/.test(d.c)&&anyLk())return'cfg';return 0})();
  if(blk){msg(blk==='cfg'?'ロック中の学期があるため、評価ルール（重み・境界）は変更できません。':`${blk}学期はロック中です。変更するには、「成績表」の「ロック」を解除してください。`);return R()}
- if(x.id==='term'){D.term=+x.value}else if(x.id==='cls'){D.cls=x.value}else if(x.id==='grp'){D.grp=x.value}else if(x.id==='bk'){ALL.cur=x.value;D=ALL.books[ALL.cur]}else if(x.id==='gr'){const ks=Object.keys(ALL.books).filter(k=>((ALL.books[k].meta||{}).grade||'')===x.value),sj=(D.meta||{}).subject;ALL.cur=ks.find(k=>(ALL.books[k].meta||{}).subject===sj)||ks[0]||ALL.cur;D=ALL.books[ALL.cur]}
+ if(x.id==='term'){D.term=+x.value}else if(x.id==='cls'){D.cls=x.value}else if(x.id==='grp'){D.grp=x.value}else if(x.id==='bk'){ALL.cur=x.value;D=ALL.books[ALL.cur]}else if(x.id==='gr'){const ks=Object.keys(ALL.books).filter(k=>((ALL.books[k].meta||{}).grade||'')===x.value),sj=(D.meta||{}).subject;
+  if(ks.length){NEWGR=null;ALL.cur=ks.find(k=>(ALL.books[k].meta||{}).subject===sj)||ks[0];D=ALL.books[ALL.cur]}else{NEWGR=x.value;D.view='s';msg(x.value+'の科目は、まだありません。下の「科目を追加する」で追加してください。')}}
  else if(x.id==='fk'){rdAll(x,impKs);return}
  else if(x.id==='fb'){rdAll(x,impBl);return}
  else if(x.id==='fr'){rdAll(x,impRoster);return}
@@ -746,4 +755,8 @@ if(typeof location!=='undefined'){setInterval(()=>{const n=+(ghc().auto||5);if(n
 function impDone(n,text){$('#msg').textContent='';$('#done').className=n?'':'ng';$('#doneh').textContent=n?'取り込めました':'取り込めませんでした';$('#donet').textContent=text;$('#done').hidden=false;const b=$('#doneb');if(b&&b.focus)b.focus()}
 $('#done').onclick=e=>{if(e&&e.stopPropagation)e.stopPropagation();$('#done').hidden=true};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#done').hidden=true});
+$('#asky').onclick=()=>{$('#ask').hidden=true;quickSave()};
+$('#askn').onclick=()=>{$('#ask').hidden=true};
+$('#ask').onclick=e=>{if(e&&e.target&&e.target.id==='ask')$('#ask').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ask').hidden=true});
 </script></body></html>
