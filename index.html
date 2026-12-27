@@ -244,7 +244,7 @@ function vM(){const rs=all().filter(r=>!r.s.st),T=inc(),mean=a=>a.length?a.reduc
  <h2>課題ごとの素点の平均</h2><div class="tw"><table class="ref"><thead><tr><th>課題</th><th>満点</th>${G.map(([l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${T.map(t=>`<tr><th>${esc(t.name)}</th><td>${t.max}</td>${G.map(([l,f])=>`<td>${avgT(rs.filter(f),t)}</td>`).join('')}</tr>`).join('')}<tr><th>定期テストの素点（合計）</th><td>–</td>${G.map(([l,f])=>`<td>${avgS(rs.filter(f))}</td>`).join('')}</tr></tbody></table></div>`}
 const CP={},CPH={};
 /* 事由が2つのセルを結合した欄なので、表の形（HTML）でも渡す */
-const hTable=rows=>'<table>'+rows.map(r=>'<tr>'+r.map(([v,n])=>`<td${n?` colspan="${n}"`:''} style="border:1px solid #000;text-align:center;vertical-align:middle">${esc(v)}</td>`).join('')+'</tr>').join('')+'</table>';
+const hTable=rows=>'<table>'+rows.map(r=>'<tr>'+r.map(([v,n,d])=>`<td${n>1?` colspan="${n}"`:''}${d?` rowspan="${d}"`:''} style="border:1px solid #000;text-align:center;vertical-align:middle">${esc(v).replace(/\n/g,'<br style="mso-data-placement:same-cell">')}</td>`).join('')+'</tr>').join('')+'</table>';
 function cp(e){const t=CP[e.dataset.k];if(t==null)return;const ok=()=>msg('コピーしました。貼り付けたい場所をクリックして、Ctrl+V（Macは⌘+V）で貼り付けてください。');
  const fb=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const r=document.execCommand('copy');document.body.removeChild(ta);if(r)return ok()}catch(_){}
   const b=$('#cpbox');if(b){b.style.display='block';b.value=t;b.focus&&b.focus();b.select&&b.select()}msg('自動でコピーできませんでした。下の枠の文字を全選択して、コピーしてください。')};
@@ -263,7 +263,9 @@ function repData(){const term=D.term,subj=(D.meta||{}).subject||'',rs=all(),fg=D
  items.sort((a,b)=>a.g.localeCompare(b.g)||a.cls-b.cls||a.no-b.no||a.bi-b.bi);items.forEach(x=>x.rm=x.rp!=null?x.rp:x.auto);return{term,dist,items}}
 function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f2=x=>x==null?'–':x.toFixed(2);
  const c=(k,t)=>{CP[k]=t;return`<button class="btn" data-a="cp" data-k="${k}">コピー</button>`};
- const dRows=R.dist.map((d,i)=>{CP['de'+i]=String(d.E);return`<tr><th style="vertical-align:middle">${esc(d.lb)}</th><td>${d.E}<br>${c('de'+i,String(d.E))}</td><td>${d.ry.length}</td><td style="white-space:pre-line">${esc(d.ry.map(r=>nm1(r.s)).join('\n'))}</td><td>${d.hold.length}</td><td style="white-space:pre-line">${esc(d.hold.map(r=>nm1(r.s)).join('\n'))}</td><td>${c('dfi'+i,d.fi)}</td>${d.cnt.map(n=>`<td>${n}</td>`).join('')}<td>${c('dmq'+i,d.cnt.join('\t'))}</td><td>${d.cnt.reduce((a,b)=>a+b,0)}</td><td>${f2(d.avg)}</td></tr>`}).join('');
+ const dRows=R.dist.map((d,i)=>{CP['de'+i]=String(d.E);const names=l=>l.map(r=>nm1(r.s)).join('\n');
+  /* 留学等・氏名・評定保留・氏名は、縦に2つ結合した欄 */
+  CPH['dfi'+i]=hTable([[[d.ry.length,1,2],[names(d.ry),1,2],[d.hold.length,1,2],[names(d.hold),1,2]],[]]);return`<tr><th style="vertical-align:middle">${esc(d.lb)}</th><td>${d.E}<br>${c('de'+i,String(d.E))}</td><td>${d.ry.length}</td><td style="white-space:pre-line">${esc(d.ry.map(r=>nm1(r.s)).join('\n'))}</td><td>${d.hold.length}</td><td style="white-space:pre-line">${esc(d.hold.map(r=>nm1(r.s)).join('\n'))}</td><td>${c('dfi'+i,d.fi)}</td>${d.cnt.map(n=>`<td>${n}</td>`).join('')}<td>${c('dmq'+i,d.cnt.join('\t'))}</td><td>${d.cnt.reduce((a,b)=>a+b,0)}</td><td>${f2(d.avg)}</td></tr>`}).join('');
  const it=R.items,line=(f)=>it.map(f).join('\n');
  return`<p class="note">学校へ提出する書類に、コピーして貼り付けるための表です。いまの集計範囲：<b>${TERMS[R.term-1][1]}</b>。留学生・長期留学の生徒の設定は、成績表の「状態」で行います。</p>
  <h2>評定分布表（${esc((D.meta||{}).subject||'')}・${tn}）</h2>
@@ -277,7 +279,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 b（事由を結合セルの形でコピー）';
+const VER='2026-12-28 c（留学等〜保留を縦の結合セルの形でコピー）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
