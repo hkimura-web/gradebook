@@ -249,17 +249,17 @@ function cp(e){const t=CP[e.dataset.k];if(t==null)return;const ok=()=>msg('コ�
 const GRD=m=>{const g=NF(m.grade||''),n=(g.match(/\d/)||['1'])[0];return(/中/.test(g)?'J':'S')+n};
 function withBook(k,term,fn){const sv=D;D=ALL.books[k];KC();D.kkPer=D.kkPer||2;D.meta=D.meta||{};const t0=D.term;D.term=term;try{return fn()}finally{D.term=t0;D=sv}}
 const nm1=s=>s.name.replace(/\u3000/g,' ');
-function repData(){const term=D.term,subj=(D.meta||{}).subject||'',rs=all(),G=[['スタンダード',subj],['GLE',subj+'GLE']],q=l=>l.length?`"${l.map(r=>nm1(r.s)).join('\n')}"`:'';
+function repData(){const term=D.term,subj=(D.meta||{}).subject||'',rs=all(),fg=D.grp,fc=D.cls,pick=s=>(!fc||s.cls==fc)&&(!fg||grp(s)===fg),G=[['スタンダード',subj],['GLE',subj+'GLE']].filter(([g])=>(!fg||g===fg)&&(!fc||rs.some(r=>r.s.cls==fc&&grp(r.s)===g))),q=l=>l.length?`"${l.map(r=>nm1(r.s)).join('\n')}"`:'';
  const dist=G.map(([g,lb])=>{const mem=rs.filter(r=>grp(r.s)===g&&r.s.st!=='転出'&&r.s.st!=='退学'&&r.s.st!=='留学生');if(!mem.length)return null;
   const ry=mem.filter(r=>r.s.st==='長期留学'),act=mem.filter(r=>!r.s.st),isNa=r=>!!(r.s.na&&r.s.na[term]),hold=act.filter(r=>isNa(r)||r.c.g==null),ev=act.filter(r=>!isNa(r)&&r.c.g!=null),cnt=[1,2,3,4,5].map(k=>ev.filter(r=>r.c.g===k).length);
   return{g,lb,E:mem.length,ry,hold,cnt,avg:ev.length?ev.reduce((a,r)=>a+r.c.g,0)/ev.length:null,n:ev.length,fi:`${ry.length}\t${q(ry)}\t${hold.length}\t${q(hold)}`}}).filter(Boolean);
- const items=[];Object.keys(ALL.books).forEach((k,bi)=>withBook(k,term,()=>{const m=D.meta||{},u=D.cfg.kk.units;all().forEach(r=>{const s=r.s;if(s.st)return;const ks=kkSt(s),g1=r.c.g===1&&!(s.na&&s.na[term]),over=!!ks&&ks.lvl===2;if(!g1&&!over)return;
+ const items=[];Object.keys(ALL.books).forEach((k,bi)=>withBook(k,term,()=>{const m=D.meta||{},u=D.cfg.kk.units;all().forEach(r=>{const s=r.s;if(s.st||!pick(s))return;const ks=kkSt(s),g1=r.c.g===1&&!(s.na&&s.na[term]),over=!!ks&&ks.lvl===2;if(!g1&&!over)return;
   const auto=over?`欠課${ks.k}時間${s.sp?'。1/3適用。':''}`:'';
   items.push({bi,g:GRD(m),cls:+s.cls,no:+noOf(s)||0,name:s.name,subj:m.subject,reason:g1?'５段階評定「1」':`欠課時数ｵｰﾊﾞｰ（${ks.sev===3?'学年':'学期'}）`,units:u,auto,key:k+':'+s.id,rp:(s.rp||{})[term]})})}));
  items.sort((a,b)=>a.g.localeCompare(b.g)||a.cls-b.cls||a.no-b.no||a.bi-b.bi);items.forEach(x=>x.rm=x.rp!=null?x.rp:x.auto);return{term,dist,items}}
 function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f2=x=>x==null?'–':x.toFixed(2);
  const c=(k,t)=>{CP[k]=t;return`<button class="btn" data-a="cp" data-k="${k}">コピー</button>`};
- const dRows=R.dist.map((d,i)=>{CP['de'+i]=String(d.E);return`<tr><th>${esc(d.lb)}</th><td>${d.E}<br>${c('de'+i,String(d.E))}</td><td>${d.ry.length}</td><td style="white-space:pre-line">${esc(d.ry.map(r=>nm1(r.s)).join('\n'))}</td><td>${d.hold.length}</td><td style="white-space:pre-line">${esc(d.hold.map(r=>nm1(r.s)).join('\n'))}</td><td>${c('dfi'+i,d.fi)}</td>${d.cnt.map(n=>`<td>${n}</td>`).join('')}<td>${d.cnt.reduce((a,b)=>a+b,0)}</td><td>${f2(d.avg)}</td><td>${c('dmq'+i,d.cnt.join('\t'))}</td></tr>`}).join('');
+ const dRows=R.dist.map((d,i)=>{CP['de'+i]=String(d.E);return`<tr><th style="vertical-align:middle">${esc(d.lb)}</th><td>${d.E}<br>${c('de'+i,String(d.E))}</td><td>${d.ry.length}</td><td style="white-space:pre-line">${esc(d.ry.map(r=>nm1(r.s)).join('\n'))}</td><td>${d.hold.length}</td><td style="white-space:pre-line">${esc(d.hold.map(r=>nm1(r.s)).join('\n'))}</td><td>${c('dfi'+i,d.fi)}</td>${d.cnt.map(n=>`<td>${n}</td>`).join('')}<td>${d.cnt.reduce((a,b)=>a+b,0)}</td><td>${f2(d.avg)}</td><td>${c('dmq'+i,d.cnt.join('\t'))}</td></tr>`}).join('');
  const it=R.items,line=(f)=>it.map(f).join('\n');
  return`<p class="note">学校へ提出する書類に、コピーして貼り付けるための表です。いまの集計範囲：<b>${TERMS[R.term-1][1]}</b>。留学生・長期留学の生徒の設定は、成績表の「状態」で行います。</p>
  <h2>評定分布表（${esc((D.meta||{}).subject||'')}・${tn}）</h2>
@@ -267,12 +267,12 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <div class="tw"><table class="ref"><thead><tr><th>行</th><th>学年の人数</th><th>留学等</th><th>氏名</th><th>評定保留</th><th>氏名</th><th>留学等〜保留</th><th>評定1</th><th>評定2</th><th>評定3</th><th>評定4</th><th>評定5</th><th>合計</th><th>評定平均値</th><th>評定内訳</th></tr></thead><tbody>${dRows||'<tr><td colspan="15">データがありません</td></tr>'}</tbody></table></div>
  <p class="sub">学年の人数は、転出・退学・留学生を除いた在籍者です。評定内訳は、長期留学と評定保留の生徒を除いた人数です。留学生は、人数にも留学等の欄にも入りません。</p>
  <h2>不振者報告書（教科・${R.term}学期）</h2>
- <p class="sub">全科目をまとめた一覧です（５段階評定が「1」の生徒と、欠課時数が基準を超えた生徒）。「例」の行の下の、No.1の行から貼り付けます。事由の列は結合セルのため、「事由」だけ別にコピーしてください。備考は、書き換えられます。</p>
+ <p class="sub">全科目をまとめた一覧です。上の「区分」「組」で選んだ生徒だけを表示します（５段階評定が「1」の生徒と、欠課時数が基準を超えた生徒）。「例」の行の下の、No.1の行から貼り付けます。事由の列は結合セルのため、「事由」だけ別にコピーしてください。備考は、書き換えられます。</p>
  ${it.length?`<div class="bar"><button class="btn p" data-a="cp" data-k="rp0">年〜科目名をコピー</button><button class="btn p" data-a="cp" data-k="rp1">事由をコピー</button><button class="btn p" data-a="cp" data-k="rp2">単位数・備考をコピー</button><button class="btn" data-a="cp" data-k="rp3">すべてまとめてコピー</button></div>
  <div class="tw"><table class="ref"><thead><tr><th>No.</th><th>年</th><th>組</th><th>番</th><th>氏名</th><th>科目名</th><th>事由</th><th>単位数</th><th>備考</th></tr></thead><tbody>${it.map((x,i)=>`<tr><td>${i+1}</td><td>${x.g}</td><td>${x.cls}</td><td>${x.no}</td><td>${esc(x.name)}</td><td>${esc(x.subj)}</td><td>${esc(x.reason)}</td><td>${x.units}</td><td><input class="rp" data-rp="${esc(x.key)}" value="${esc(x.rm)}"></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">該当の生徒はいません。</p>'}
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');return R}
-const VER='2026-12-27 n（起動時のエラーを修正）';
+const VER='2026-12-27 o（報告書を区分・組の選択に合わせる）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
