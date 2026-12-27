@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>観点別評価 成績処理</title>
+<title>観点別評価算出システム</title>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f5f8;--pn:#fff;--ink:#1b2430;--mu:#5d6a7a;--ln:#d9dfe7;--ac:#2457a6;--acf:#e6eefb;--A:#1d7a4a;--Af:#e1f3e8;--B:#9a6208;--Bf:#fbf0d9;--C:#b0342c;--Cf:#fbe5e3;
@@ -89,11 +89,16 @@ button.chip{font:inherit;color:var(--ink);cursor:pointer}
 .sv tr.off td{color:var(--mu)}.lg{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:0 0 6px;font-size:13px}.lg i{font-style:normal;font-weight:700;border-radius:4px;padding:0 8px;margin-right:4px}
 @media print{:root,:root[data-theme]{--ink:#000;--mu:#444;--ln:#999;--acf:#e8eef8;--A:#14603a;--Af:#d5eede;--B:#7a4c00;--Bf:#fbeabf;--C:#96241d;--Cf:#f8d3d0;--pn:#fff}
 .sv,.lg{-webkit-print-color-adjust:exact;print-color-adjust:exact}.sv{font-size:11px}.sv td{padding:2px 4px}.sv td.kv,.sv td.hy{font-size:13px}.sv thead{display:table-header-group}.sv tr{break-inside:avoid}}
+.brand{margin:0 0 8px}.brand button{display:block;width:100%;text-align:left;background:#2457a6;color:#fff;border:0;border-radius:10px;padding:12px 18px;font:700 21px/1.4 inherit;font-family:inherit;cursor:pointer}.brand button:hover{background:#1d478a}
+#ttl{margin:0;font-size:19px;font-weight:700}
+#upd{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--Bf);border:2px solid var(--B);border-radius:8px;padding:8px 14px;margin:0 0 8px;font-weight:700}#upd[hidden]{display:none}
 </style></head><body>
 <header>
-<div class="top"><div><h1 id="ttl">観点別評価 成績処理</h1><p class="sub">点数を入れると、課題ごとのABC → 観点別ABC → 5段階評定まで、自動で計算します。</p></div>
+<div id="upd" role="alert" hidden><span>新しいバージョンがあります。</span><button class="btn" id="updb">更新する</button></div>
+<h1 class="brand"><button id="home" title="トップページ（成績表）に戻る">観点別評価算出システム</button></h1>
+<div class="top"><div><p id="ttl"></p><p class="sub" id="yg"></p></div>
 <div class="topr"><button class="chip syn" id="syn" data-v="y">同期: 確認中</button><button class="btn" data-a="undo" title="直前の読み込み・取り込みを取り消します">読み込み前に戻す</button></div></div>
-<div class="ctx"><span class="cl">いま見ている対象</span><label>科目<select id="bk"></select></label><label>集計範囲<select id="term"></select></label><label>区分<select id="grp"></select></label><label>組<select id="cls"></select></label></div>
+<div class="ctx"><span class="cl">いま見ている対象</span><label>学年<select id="gr"></select></label><label>科目<select id="bk"></select></label><label>集計範囲<select id="term"></select></label><label>区分<select id="grp"></select></label><label>組<select id="cls"></select></label></div>
 <input type="file" id="f" accept=".csv,.txt,.json" hidden><input type="file" id="fs" accept=".csv,.txt" hidden><input type="file" id="fr" accept=".csv,.txt" multiple hidden><input type="file" id="fb" accept=".csv,.txt" multiple hidden><input type="file" id="fk" accept=".csv,.txt" multiple hidden><input type="file" id="fq" accept=".csv,.txt" hidden><input type="file" id="fn" accept=".csv,.txt" hidden>
 <div id="msg" role="status"></div>
 <nav id="nav"></nav>
@@ -256,7 +261,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <div class="tw"><table class="ref"><thead><tr><th>No.</th><th>年</th><th>組</th><th>番</th><th>氏名</th><th>科目名</th><th>事由</th><th>単位数</th><th>備考</th></tr></thead><tbody>${it.map((x,i)=>`<tr><td>${i+1}</td><td>${x.g}</td><td>${x.cls}</td><td>${x.no}</td><td>${esc(x.name)}</td><td>${esc(x.subj)}</td><td>${esc(x.reason)}</td><td>${x.units}</td><td><input class="rp" data-rp="${esc(x.key)}" value="${esc(x.rm)}"></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">該当の生徒はいません。</p>'}
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');return R}
-const VER='2026-12-27 c（共有用の一覧をABC色分け）';
+const VER='2026-12-27 d（タイトル・学年選択・更新のお知らせ）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -520,12 +525,14 @@ function vQ(){const t=curQ();
  <div class="tw"><table><thead><tr><th>組</th><th>ID</th><th>名前</th>${c.dates.map((d,j)=>`<th><input class="w2" data-qd="${j}" value="${esc(d)}"></th>`).join('')}<th>期末知識<small>素点/${c.em}</small></th><th>小テスト平均</th><th>換算点</th></tr></thead><tbody>
  ${L.map(({s,i})=>{const q=(s.q&&s.q[t.id])||[],a=qs(s,t),v=compVal(s,t);return`<tr><td>${esc(s.cls)}</td><td>${esc(s.id)}</td><td>${esc(s.name)}</td>${c.dates.map((_,j)=>`<td><input class="sc${cc(q[j])}" data-s="${i}" data-q="${t.id}" data-j="${j}" value="${esc(q[j]??'')}"></td>`).join('')}<td><input class="sc" data-s="${i}" data-ek="${t.id}" value="${esc(s.ek&&s.ek[t.id]!=null?s.ek[t.id]:'')}"></td><td class="n">${a.avg==null?'–':a.avg.toFixed(1)+'（'+a.n+'回）'}</td><td class="g">${v===''?'–':v}</td></tr>`}).join('')}</tbody></table></div>`}
 const V={g:vG,d:vD,u:vU,x:vX,y:vY,m:vM,b:vB,p:vP,k:vK,r:vR,q:vQ,t:vT,s:vS,c:vC};
-function R(){recomp();KC();D.kkPer=D.kkPer||2;D.meta=D.meta||{year:'2026',grade:'高校1年',subject:'現代の国語'};const mt=D.meta;$('#ttl').textContent=[mt.year&&mt.year+'年度',mt.grade,mt.subject].filter(Boolean).join(' ')+'　観点別評価';document.title=$('#ttl').textContent;const w=$('#m'),tw=w.querySelector('.tw'),p=tw?[tw.scrollLeft,tw.scrollTop]:[0,0];
+function R(){recomp();KC();D.kkPer=D.kkPer||2;D.meta=D.meta||{year:'2026',grade:'高校1年',subject:'現代の国語'};const mt=D.meta;$('#ttl').textContent=mt.subject||'';$('#yg').textContent=[mt.year&&mt.year+'年度',mt.grade].filter(Boolean).join(' ');document.title=(mt.subject?mt.subject+'｜':'')+'観点別評価算出システム';const w=$('#m'),tw=w.querySelector('.tw'),p=tw?[tw.scrollLeft,tw.scrollTop]:[0,0];
  $('#term').innerHTML=TERMS.map(([k,l])=>`<option value="${k}"${k==D.term?' selected':''}>${l}</option>`).join('');
  const cs=[...new Set(D.studs.map(s=>s.cls).filter(x=>x!==''))];
  $('#cls').innerHTML=['<option value="">すべて</option>',...cs.map(x=>`<option${x==D.cls?' selected':''}>${esc(x)}</option>`)].join('');
  $('#grp').innerHTML=[['','すべて'],['スタンダード','スタンダード（1〜5組）'],['GLE','GLE（6組）']].map(([k,l])=>`<option value="${k}"${k===(D.grp||'')?' selected':''}>${l}</option>`).join('');
- $('#bk').innerHTML=Object.keys(ALL.books).map(k=>{const m=ALL.books[k].meta||{};return`<option value="${k}"${k===ALL.cur?' selected':''}>${esc((m.grade||'')+' '+(m.subject||k))}</option>`}).join('');
+ {const gv=b=>(b.meta||{}).grade||'',cur=gv(D),ks=Object.keys(ALL.books),list=ks.filter(k=>gv(ALL.books[k])===cur),sj=k=>(ALL.books[k].meta||{}).subject||k;
+ $('#gr').innerHTML=[...new Set(ks.map(k=>gv(ALL.books[k])))].sort((a,b)=>a.localeCompare(b,'ja',{numeric:true})).map(g=>`<option value="${esc(g)}"${g===cur?' selected':''}>${esc(g||'学年未設定')}</option>`).join('');
+ $('#bk').innerHTML=list.map(k=>{const y=list.filter(o=>sj(o)===sj(k)).length>1?'（'+((ALL.books[k].meta||{}).year||'')+'年度）':'';return`<option value="${k}"${k===ALL.cur?' selected':''}>${esc(sj(k)+y)}</option>`}).join('')}
  {const ai=Math.max(0,gOf(D.view));$('#nav').innerHTML=`<div class="grp">${GROUPS.map((g,i)=>`<button class="gb${i===ai?' on':''}" data-g="${i}">${g[1]} ${g[0]}</button>`).join('')}</div><div class="sr">${GROUPS[ai][2].map(t=>`<button class="sb${t[0]===D.view?' on':''}" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`}
  w.innerHTML=V[D.view]();const t2=w.querySelector('.tw');if(t2){t2.scrollLeft=p[0];t2.scrollTop=p[1]}}
 
@@ -619,7 +626,7 @@ document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
   if(d.q||d.ek||d.qd!=null||d.qt){t=tf(d.q||d.ek||d.qt)||curQ();if(t&&lkd(t.term))return t.term}
   if(d.c&&/^(cfg\.)?(kan|pt|kA|kB|cuts|renorm)(\.|$)/.test(d.c)&&anyLk())return'cfg';return 0})();
  if(blk){msg(blk==='cfg'?'ロック中の学期があるため、評価ルール（重み・境界）は変更できません。':`${blk}学期はロック中です。変更するには、「成績表」の「ロック」を解除してください。`);return R()}
- if(x.id==='term'){D.term=+x.value}else if(x.id==='cls'){D.cls=x.value}else if(x.id==='grp'){D.grp=x.value}else if(x.id==='bk'){ALL.cur=x.value;D=ALL.books[ALL.cur]}
+ if(x.id==='term'){D.term=+x.value}else if(x.id==='cls'){D.cls=x.value}else if(x.id==='grp'){D.grp=x.value}else if(x.id==='bk'){ALL.cur=x.value;D=ALL.books[ALL.cur]}else if(x.id==='gr'){const ks=Object.keys(ALL.books).filter(k=>((ALL.books[k].meta||{}).grade||'')===x.value),sj=(D.meta||{}).subject;ALL.cur=ks.find(k=>(ALL.books[k].meta||{}).subject===sj)||ks[0]||ALL.cur;D=ALL.books[ALL.cur]}
  else if(x.id==='fk'){rdAll(x,impKs);return}
  else if(x.id==='fb'){rdAll(x,impBl);return}
  else if(x.id==='fr'){rdAll(x,impRoster);return}
@@ -647,4 +654,11 @@ document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
  else if(d.s!=null){const s=D.studs[+d.s];if(d.t)s.sc[d.t]=x.value.trim();else s[d.f]=x.value.trim()}
  else return;persist();R()});
 initAll();R();ghStatus();document.addEventListener('visibilitychange',()=>{if(!document.hidden)ghStatus()});
+$('#home').onclick=()=>{D.view='g';persist();R();if(window.scrollTo)window.scrollTo(0,0)};
+let newVer='';
+async function chkVer(){if(window.claude||typeof location==='undefined'||!/^https?:/.test(location.protocol))return;
+ try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const VER='(\d{4}-[^']*)'/);
+  if(m&&m[1]>VER){newVer=m[1];$('#upd').hidden=false}}catch(e){}}
+$('#updb').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newVer)+location.hash);
+if(typeof location!=='undefined'){chkVer();setInterval(chkVer,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()})}
 </script></body></html>
