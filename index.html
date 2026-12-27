@@ -115,6 +115,8 @@ th,td,td.n,th.fx,tr.gh th.fx{text-align:center}.sc{text-align:center}td.cm,td.pc
 const $=s=>document.querySelector(s);
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY='kanten1',PREV='kanten1_prev';
+/* 画面の表示の選び方（保存データとしては数えない） */
+const VIEW_KEYS=['view','gv','term','cls','grp','warn','kwarn','hide','qsel','xo','nvk','nvkK','nvT','clrT','shk','nbm'];
 const CFG=()=>({kan:[{n:'知識・技能',w:3},{n:'思考・判断・表現',w:5},{n:'主体的に学習に取り組む態度',w:2}],pt:{A:5,B:3,C:1},kA:75,kB:35,cuts:[25,45,65,85],dA:70,dB:40,renorm:true});
 const BD={"gk":[],"gb":[]};
 const BLT={};
@@ -270,7 +272,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <div class="tw"><table class="ref"><thead><tr><th>No.</th><th>年</th><th>組</th><th>番</th><th>氏名</th><th>科目名</th><th>事由</th><th>単位数</th><th>備考</th></tr></thead><tbody>${it.map((x,i)=>`<tr><td>${i+1}</td><td>${x.g}</td><td>${x.cls}</td><td>${x.no}</td><td>${esc(x.name)}</td><td>${esc(x.subj)}</td><td>${esc(x.reason)}</td><td>${x.units}</td><td><input class="rp" data-rp="${esc(x.key)}" value="${esc(x.rm)}"></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">該当の生徒はいません。</p>'}
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');return R}
-const VER='2026-12-27 m（データを変えたときだけ未保存にする）';
+const VER='2026-12-27 n（起動時のエラーを修正）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -288,7 +290,11 @@ const ghErr=e=>{const m=String(e&&e.message||e);return /Failed to fetch|NetworkE
 async function ghMeta(c){const r=await fetch(ghURL(c)+'?ref='+encodeURIComponent(c.branch||'main'),{headers:ghH(c),cache:'no-store'});
  if(r.status===404)return{none:true};if(r.status===401||r.status===403)throw new Error('トークンが正しくないか、権限がありません（'+r.status+'）');if(!r.ok)throw new Error('GitHubの応答エラー（'+r.status+'）');return r.json()}
 async function ghStatus(){ghSync();const c=ghc();if(!ghOK(c)){SYN={s:'none'};return synR()}
- try{const m=await ghMeta(c);SYN=m.none?{s:'dirty',note:'GitHubにはまだ保存されていません'}:m.sha===c.sha?{s:ghDirty()?'dirty':'ok'}:{s:'new',note:'GitHubに、このPCにないデータがあります'}}catch(e){SYN={s:'err',note:ghErr(e)}}synR()}
+ try{const m=await ghMeta(c);
+  /* 版を更新した直後の1回だけ、GitHubの中身と比べて「未保存」かどうかを決める */
+  if(!m.none&&m.sha===c.sha&&!c.sig2){let txt;if(m.content&&m.encoding==='base64')txt=b64d(m.content);else{const r=await fetch(ghURL(c)+'?ref='+encodeURIComponent(c.branch),{headers:ghH(c,true),cache:'no-store'});if(!r.ok)throw new Error('GitHubの応答エラー（'+r.status+'）');txt=await r.text()}
+   const o=JSON.parse(txt);c.sig2=ghSig(o.all||o);ghSet({sig2:c.sig2});if(ghSig()===c.sig2)ghClean();else localStorage.setItem('kanten_gh_dirty','1')}
+  SYN=m.none?{s:'dirty',note:'GitHubにはまだ保存されていません'}:m.sha===c.sha?{s:ghDirty()?'dirty':'ok'}:{s:'new',note:'GitHubに、このPCにないデータがあります'}}catch(e){SYN={s:'err',note:ghErr(e)}}synR()}
 let SYN={s:'none'},GHARM=0;
 function synR(){const b=$('#syn');if(!b)return;const t={none:['同期: 未設定',''],ok:['同期済み','ok'],dirty:['未保存の変更あり（GitHubに保存）','dirty'],new:['GitHubに新しいデータあり（読み込み）','new'],err:['同期: 接続できません','']}[SYN.s]||['',''];b.textContent=t[0];b.className='chip syn '+t[1]}
 async function ghSave(){ghSync();const c=ghc();if(!ghOK(c))return msg('未入力の項目があります: '+ghMiss(c).join('、')+'。「GitHub同期」のタブで入力してください。');msg('GitHubに保存しています…');
@@ -665,7 +671,7 @@ document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
  else if(d.ti!=null){const v=d.n?+x.value:x.value;if(d.n&&isNaN(v))return R();D.tests[+d.ti][d.f]=v}
  else if(d.s!=null){const s=D.studs[+d.s];if(d.t)s.sc[d.t]=x.value.trim();else s[d.f]=x.value.trim()}
  else return;persist();R()});
-initAll();if(ghRaw().sha&&!ghRaw().sig2&&!ghDirty())ghSet({sig2:ghSig()});R();ghStatus();document.addEventListener('visibilitychange',()=>{if(!document.hidden)ghStatus()});
+initAll();R();ghStatus();document.addEventListener('visibilitychange',()=>{if(!document.hidden)ghStatus()});
 $('#home').onclick=()=>{D.view='g';persist();R();if(window.scrollTo)window.scrollTo(0,0)};
 let newVer='';
 async function chkVer(){if(window.claude||typeof location==='undefined'||!/^https?:/.test(location.protocol))return;
@@ -675,9 +681,7 @@ $('#updb').onclick=()=>location.replace(location.pathname+'?v='+encodeURICompone
 if(typeof location!=='undefined'){chkVer();setInterval(chkVer,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()})}
 /* ---- 自動保存・履歴 ---- */
 var HIST=null;
-/* 画面の表示の選び方（保存データとしては数えない） */
-const VIEW_KEYS=['view','gv','term','cls','grp','warn','kwarn','hide','qsel','xo','nvk','nvkK','nvT','clrT','shk','nbm'];
-function ghSig(){const books={};Object.entries(ALL.books).forEach(([id,bk])=>{const o={...bk};VIEW_KEYS.forEach(k=>delete o[k]);
+function ghSig(all){const books={};Object.entries((all||ALL).books).forEach(([id,bk])=>{const o={...bk};VIEW_KEYS.forEach(k=>delete o[k]);
   /* 画面を開くと自動で補われる初期値と、自動計算の点数は、あってもなくても同じとみなす */
   o.kkPer=o.kkPer||2;o.meta=o.meta||{year:'2026',grade:'高校1年',subject:'現代の国語'};o.cfg={...o.cfg,kk:Object.assign({units:2,force:true},(o.cfg||{}).kk||{})};
   const comp=(o.tests||[]).filter(x=>x.comp).map(x=>x.id);if(comp.length)o.studs=o.studs.map(s=>{const sc={...s.sc};comp.forEach(i=>delete sc[i]);return{...s,sc}});
