@@ -101,6 +101,7 @@ th,td,td.n,th.fx,tr.gh th.fx{text-align:center}.sc{text-align:center}td.cm,td.pc
 .distrow.hl{background:color-mix(in srgb,#3fae6a 10%,transparent);border:1px solid color-mix(in srgb,#3fae6a 45%,transparent);border-left-width:8px;border-radius:8px;padding:8px 12px}
 .distrow.hl .dl{color:var(--ink);font-size:1.08em;font-weight:700}
 #ask{position:fixed;inset:0;z-index:100;background:rgba(10,18,30,.45);display:flex;align-items:center;justify-content:center;padding:16px}#ask[hidden]{display:none}#ask>div{background:var(--pn);border:3px solid var(--ac);border-radius:12px;padding:18px 24px;max-width:30em;text-align:center}#ask h2{margin:0 0 8px;font-size:21px}
+.distrow .chip.sum{border:2px solid var(--ac);background:var(--pn);font-weight:700}.distrow .chip.sum b{font-size:1.3em;margin-left:6px}.distrow .chip.sum:first-of-type{margin-left:14px}
 </style></head><body>
 <div id="done" role="alertdialog" aria-modal="true" aria-labelledby="doneh" hidden><div><h2 id="doneh"></h2><p id="donet"></p><button class="btn p" id="doneb">閉じる</button><p class="sub">画面のどこをクリックしても閉じます。</p></div></div>
 <div id="ask" role="dialog" aria-modal="true" aria-labelledby="askh" hidden><div><h2 id="askh">同期しますか？</h2><p id="askt"></p><button class="btn p" id="asky">同期する</button> <button class="btn" id="askn">やめる</button></div></div>
@@ -306,7 +307,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 h（中高6学年に対応・同期前の確認）';
+const VER='2026-12-28 i（評定分布に合計人数と平均値を表示）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -496,7 +497,7 @@ function vG(){const rs=all(),L0=rs.filter(r=>inF(r.s)),T=inc(),H=D.hide||{},K=D.
  ${ones.length||twos.length?`<div class="alert"><b>評定1: ${ones.length}人</b>${ones.length?'（'+nm(ones)+'）':''}　<b class="o">評定2: ${twos.length}人</b>${twos.length?'（'+nm(twos)+'）':''}${ones.length?`<br>${D.term===3?'学年末の評定1は、単位の修得が認められない可能性があります。学校への報告が必要です。':'学期ごとに学校へ報告が必要な生徒です。'}`:''}</div>`:''}
  ${kkBanner(k3.map(r=>({s:r.s})),k2.map(r=>({s:r.s})),k1.map(r=>({s:r.s})))}
  ${['長期留学'].map(k=>{const q=L0.filter(r=>r.s.st===k);return q.length?`<div class="alert inf"><b>${k}: ${q.length}人</b>（${q.map(r=>esc(r.s.cls+'組 '+r.s.name)).join('、')}）</div>`:''}).join('')}
- <div class="distrow hl"><b class="dl">評定分布</b>${dist.map(([g,n])=>`<span class="chip${g===1&&n?' c1':g===2&&n?' c2':''}">評定${g}<b>${n}人</b></span>`).join('')}${act.some(r=>r.hold)?`<span class="chip">評定保留（分布外）<b>${act.filter(r=>r.hold).length}人</b></span>`:''}</div>
+ <div class="distrow hl"><b class="dl">評定分布</b>${dist.map(([g,n])=>`<span class="chip${g===1&&n?' c1':g===2&&n?' c2':''}">評定${g}<b>${n}人</b></span>`).join('')}${(()=>{const n=dist.reduce((a,d)=>a+d[1],0),avg=n?(dist.reduce((a,d)=>a+d[0]*d[1],0)/n).toFixed(2):'–';return`<span class="chip sum">合計<b>${n}人</b></span><span class="chip sum">評定平均<b>${avg}</b></span>`})()}${act.some(r=>r.hold)?`<span class="chip">評定保留（分布外）<b>${act.filter(r=>r.hold).length}人</b></span>`:''}</div>
  <div class="distrow"><b class="dl">ロック</b>${[1,2,3].map(k=>`<button class="chip tg${lkd(k)?' on':''}" data-a="lk" data-k="${k}">${k}学期 ${lkd(k)?'🔒 ロック中':'未ロック'}</button>`).join('')}<span class="sub">確定した学期をロックすると、点数・基準・素点を変更できなくなります</span></div>
  <div class="distrow hl"><b class="dl">表示中</b><span class="chip"><b>${L.length}人</b></span>${nIn?`<span class="chip">留学生（集計外） <b>${nIn}人</b></span>`:''}${nRy?`<span class="chip">長期留学 <b>${nRy}人</b></span>`:''}${nOut?`<span class="chip">転出・退学（集計外） <b>${nOut}人</b></span>`:''}<label class="chip"><input type="checkbox" data-c="warn"${D.warn?' checked':''}> 要注意だけ表示（評定1・2／欠課）</label></div>
  <div class="chips"><span class="sub">表示する列:</span>${chipDefs.map(([k,l])=>`<button class="chip tg${H[k]?'':' on'}" data-a="tgl" data-k="${k}">${l}</button>`).join('')}<span class="sub">　切り替え:</span>${[['all','すべて'],['gc','評定＋備考'],['kg','観点＋評定'],['res','評定だけ']].map(([k,l])=>`<button class="btn" data-a="pre" data-k="${k}">${l}</button>`).join('')}</div>
