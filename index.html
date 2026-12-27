@@ -244,7 +244,7 @@ function vM(){const rs=all().filter(r=>!r.s.st),T=inc(),mean=a=>a.length?a.reduc
  <h2>課題ごとの素点の平均</h2><div class="tw"><table class="ref"><thead><tr><th>課題</th><th>満点</th>${G.map(([l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${T.map(t=>`<tr><th>${esc(t.name)}</th><td>${t.max}</td>${G.map(([l,f])=>`<td>${avgT(rs.filter(f),t)}</td>`).join('')}</tr>`).join('')}<tr><th>定期テストの素点（合計）</th><td>–</td>${G.map(([l,f])=>`<td>${avgS(rs.filter(f))}</td>`).join('')}</tr></tbody></table></div>`}
 const CP={},CPH={};
 /* 事由が2つのセルを結合した欄なので、表の形（HTML）でも渡す */
-const hTable=rows=>'<table>'+rows.map(r=>'<tr>'+r.map(([v,n,d])=>`<td${n>1?` colspan="${n}"`:''}${d?` rowspan="${d}"`:''} style="border:1px solid #000;text-align:center;vertical-align:middle">${esc(v).replace(/\n/g,'<br style="mso-data-placement:same-cell">')}</td>`).join('')+'</tr>').join('')+'</table>';
+const hTable=rows=>'<table>'+rows.map(r=>'<tr>'+r.map(([v,n,d,al])=>`<td${n>1?` colspan="${n}"`:''}${d?` rowspan="${d}"`:''} style="border:1px solid #000;text-align:${al||'center'};vertical-align:middle">${esc(v).replace(/\n/g,'<br style="mso-data-placement:same-cell">')}</td>`).join('')+'</tr>').join('')+'</table>';
 function cp(e){const t=CP[e.dataset.k];if(t==null)return;const ok=()=>msg('コピーしました。貼り付けたい場所をクリックして、Ctrl+V（Macは⌘+V）で貼り付けてください。');
  const fb=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const r=document.execCommand('copy');document.body.removeChild(ta);if(r)return ok()}catch(_){}
   const b=$('#cpbox');if(b){b.style.display='block';b.value=t;b.focus&&b.focus();b.select&&b.select()}msg('自動でコピーできませんでした。下の枠の文字を全選択して、コピーしてください。')};
@@ -261,6 +261,24 @@ function repData(){const term=D.term,subj=(D.meta||{}).subject||'',rs=all(),fg=D
   const auto=over?`欠課${ks.k}時間${s.sp?'。1/3適用。':''}`:'';
   items.push({bi,g:GRD(m),cls:+s.cls,no:+noOf(s)||0,name:s.name,subj:m.subject,reason:g1?'５段階評定「1」':`欠課時数ｵｰﾊﾞｰ（${ks.sev===3?'学年':'学期'}）`,units:u,auto,key:k+':'+s.id,rp:(s.rp||{})[term]})})}));
  items.sort((a,b)=>a.g.localeCompare(b.g)||a.cls-b.cls||a.no-b.no||a.bi-b.bi);items.forEach(x=>x.rm=x.rp!=null?x.rp:x.auto);return{term,dist,items}}
+/* 国語科の成績報告書（①③④）。列の幅＝結合するセルの数。左の欄が埋まったら右の欄へ */
+function kokugo(R){const all_=all(),fg=D.grp,fc=D.cls,pick=s=>(!fc||s.cls==fc)&&(!fg||grp(s)===fg),g=GRD(D.meta||{});
+ const code=(c,n)=>g+c+String(n).padStart(2,'0'),L=all_.map(r=>r.s).filter(pick);
+ const block=(key,title,heads,spans,aligns,list,cap)=>{const two=list.length>cap,rows=[];
+  for(let i=0;i<Math.min(list.length,cap);i++){const side=a=>spans.map((n,j)=>[a?a[j]:'',n,1,aligns[j]]);rows.push([...side(list[i]),...(two?side(list[i+cap]):[])])}
+  CP[key]=rows.map(r=>r.map(([v,n])=>v+'\t'.repeat(n-1)).join('\t')).join('\n');CPH[key]=hTable(rows);
+  const over=list.length>cap*2;
+  return`<h3>${title}</h3>${over?`<p class="err">${list.length}人います。枠は${cap*2}人分なので、${cap*2+1}人目からはコピーされません。</p>`:''}${list.length?`<div class="bar"><button class="btn p" data-a="cp" data-k="${key}">コピー</button></div><div class="tw"><table class="ref"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${list.map(a=>`<tr>${a.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="note">該当の生徒はいません。</p>'}`};
+ const who=s=>[code(s.cls,noOf(s)),s.name];
+ const b=L.filter(s=>s.st==='長期留学').map(s=>[...who(s),'長期留学']);
+ const bad=R.items.filter(x=>x.key.startsWith(ALL.cur+':')).map(x=>[code(x.cls,x.no),x.name,x.reason.includes('評定')?'1':'',x.rm]);
+ const etc=L.filter(s=>s.st==='転出'||s.st==='退学').map(s=>[...who(s),s.st]);
+ const holds=R.dist.reduce((a,d)=>a+d.hold.length,0);
+ return`<h2>国語科 成績報告書（${esc((D.meta||{}).subject||'')}・${R.term}学期）</h2>
+ <p class="sub">上の「科目」と「区分」で選んだ分だけを表示します。それぞれの枠の、左上の「組・番」のセルに貼り付けます。${holds?`<b class="err">評定保留の生徒が${holds}人います。②は手で入力してください。</b>`:''}</p>
+ ${block('kb','① 留学等不在者',['組・番','氏名','事由'],[1,2,3],['center','center','left'],b,3)}
+ ${block('ks','③ 成績不振者・欠課時数超過',['組・番','氏名','評定','特記事項（欠課）'],[1,2,1,2],['center','center','center','left'],bad,4)}
+ ${block('ke','④ その他報告すべき者',['組・番','氏名','コメント'],[1,2,9],['center','center','left'],etc.slice(0,4),4).replace('</h3>',etc.length>4?`</h3><p class="err">${etc.length}人います。5人目からは手で入力してください。</p>`:'</h3>')}`}
 function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f2=x=>x==null?'–':x.toFixed(2);
  const c=(k,t)=>{CP[k]=t;return`<button class="btn" data-a="cp" data-k="${k}">コピー</button>`};
  const dRows=R.dist.map((d,i)=>{CP['de'+i]=String(d.E);const names=l=>l.map(r=>nm1(r.s)).join('\n');
@@ -276,10 +294,11 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <p class="sub">全科目をまとめた一覧です。上の「区分」「組」で選んだ生徒だけを表示します（５段階評定が「1」の生徒と、欠課時数が基準を超えた生徒）。「例」の行の下の、No.1の行から貼り付けます。事由は、2つのセルを結合した形でコピーされます。備考は、書き換えられます。</p>
  ${it.length?`<div class="bar"><button class="btn p" data-a="cp" data-k="rp0">年〜科目名をコピー</button><button class="btn p" data-a="cp" data-k="rp1">事由をコピー</button><button class="btn p" data-a="cp" data-k="rp2">単位数・備考をコピー</button><button class="btn" data-a="cp" data-k="rp3">すべてまとめてコピー</button></div>
  <div class="tw"><table class="ref"><thead><tr><th>No.</th><th>年</th><th>組</th><th>番</th><th>氏名</th><th>科目名</th><th>事由</th><th>単位数</th><th>備考</th></tr></thead><tbody>${it.map((x,i)=>`<tr><td>${i+1}</td><td>${x.g}</td><td>${x.cls}</td><td>${x.no}</td><td>${esc(x.name)}</td><td>${esc(x.subj)}</td><td>${esc(x.reason)}</td><td>${x.units}</td><td><input class="rp" data-rp="${esc(x.key)}" value="${esc(x.rm)}"></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">該当の生徒はいません。</p>'}
+ ${kokugo(R)}
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 c（留学等〜保留を縦の結合セルの形でコピー）';
+const VER='2026-12-28 d（国語科の成績報告書のコピーを追加）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
