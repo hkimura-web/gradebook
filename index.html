@@ -98,8 +98,8 @@ th,td,td.n,th.fx,tr.gh th.fx{text-align:center}.sc{text-align:center}td.cm,td.pc
 .card label.chip{justify-content:flex-start}
 #done{position:fixed;inset:0;z-index:100;background:rgba(10,18,30,.45);display:flex;align-items:center;justify-content:center;padding:16px;cursor:pointer}#done[hidden]{display:none}
 #done>div{background:var(--pn);border:3px solid var(--A);border-radius:12px;padding:18px 24px;max-width:34em;max-height:80vh;overflow:auto;text-align:center}#done h2{margin:0 0 8px;font-size:21px;color:var(--A)}#done.ng>div{border-color:var(--C)}#done.ng h2{color:var(--C)}
-.distrow.hl{background:color-mix(in srgb,#7c4dcc 14%,transparent);border:2px solid #7c4dcc;border-left-width:8px;border-radius:8px;padding:8px 12px}
-.distrow.hl .dl{color:color-mix(in srgb,#7c4dcc 70%,var(--ink));font-size:1.08em;font-weight:700}
+.distrow.hl{background:color-mix(in srgb,#ffd83d 24%,transparent);border:1px solid #d9b300;border-left-width:8px;border-radius:8px;padding:8px 12px}
+.distrow.hl .dl{color:var(--ink);font-size:1.08em;font-weight:700}
 </style></head><body>
 <div id="done" role="alertdialog" aria-modal="true" aria-labelledby="doneh" hidden><div><h2 id="doneh"></h2><p id="donet"></p><button class="btn p" id="doneb">閉じる</button><p class="sub">画面のどこをクリックしても閉じます。</p></div></div>
 <header>
@@ -300,7 +300,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 e（評定分布と表示中を目立たせる）';
+const VER='2026-12-28 f（評定分布と表示中を薄い黄色に）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
