@@ -267,7 +267,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <div class="tw"><table class="ref"><thead><tr><th>No.</th><th>年</th><th>組</th><th>番</th><th>氏名</th><th>科目名</th><th>事由</th><th>単位数</th><th>備考</th></tr></thead><tbody>${it.map((x,i)=>`<tr><td>${i+1}</td><td>${x.g}</td><td>${x.cls}</td><td>${x.no}</td><td>${esc(x.name)}</td><td>${esc(x.subj)}</td><td>${esc(x.reason)}</td><td>${x.units}</td><td><input class="rp" data-rp="${esc(x.key)}" value="${esc(x.rm)}"></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">該当の生徒はいません。</p>'}
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');return R}
-const VER='2026-12-27 j（評定保留を成績表・集計にも反映）';
+const VER='2026-12-27 k（科目名の前に学年を表示）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -534,7 +534,7 @@ function vQ(){const t=curQ();
  <div class="tw"><table><thead><tr><th>組</th><th>ID</th><th>名前</th>${c.dates.map((d,j)=>`<th><input class="w2" data-qd="${j}" value="${esc(d)}"></th>`).join('')}<th>期末知識<small>素点/${c.em}</small></th><th>小テスト平均</th><th>換算点</th></tr></thead><tbody>
  ${L.map(({s,i})=>{const q=(s.q&&s.q[t.id])||[],a=qs(s,t),v=compVal(s,t);return`<tr><td>${esc(s.cls)}</td><td>${esc(s.id)}</td><td>${esc(s.name)}</td>${c.dates.map((_,j)=>`<td><input class="sc${cc(q[j])}" data-s="${i}" data-q="${t.id}" data-j="${j}" value="${esc(q[j]??'')}"></td>`).join('')}<td><input class="sc" data-s="${i}" data-ek="${t.id}" value="${esc(s.ek&&s.ek[t.id]!=null?s.ek[t.id]:'')}"></td><td class="n">${a.avg==null?'–':a.avg.toFixed(1)+'（'+a.n+'回）'}</td><td class="g">${v===''?'–':v}</td></tr>`}).join('')}</tbody></table></div>`}
 const V={g:vG,d:vD,u:vU,x:vX,y:vY,m:vM,b:vB,p:vP,k:vK,r:vR,q:vQ,t:vT,s:vS,c:vC};
-function R(){recomp();KC();D.kkPer=D.kkPer||2;D.meta=D.meta||{year:'2026',grade:'高校1年',subject:'現代の国語'};const mt=D.meta;$('#ttl').textContent=mt.subject||'';$('#yg').textContent=[mt.year&&mt.year+'年度',mt.grade].filter(Boolean).join(' ');document.title=(mt.subject?mt.subject+'｜':'')+'観点別評価算出システム';const w=$('#m'),tw=w.querySelector('.tw'),p=tw?[tw.scrollLeft,tw.scrollTop]:[0,0];
+function R(){recomp();KC();D.kkPer=D.kkPer||2;D.meta=D.meta||{year:'2026',grade:'高校1年',subject:'現代の国語'};const mt=D.meta;$('#ttl').textContent=[mt.grade,mt.subject].filter(Boolean).join(' ');$('#yg').textContent=mt.year?mt.year+'年度':'';document.title=(mt.subject?mt.subject+'｜':'')+'観点別評価算出システム';const w=$('#m'),tw=w.querySelector('.tw'),p=tw?[tw.scrollLeft,tw.scrollTop]:[0,0];
  $('#term').innerHTML=TERMS.map(([k,l])=>`<option value="${k}"${k==D.term?' selected':''}>${l}</option>`).join('');
  const cs=[...new Set(D.studs.map(s=>s.cls).filter(x=>x!==''))];
  $('#cls').innerHTML=['<option value="">すべて</option>',...cs.map(x=>`<option${x==D.cls?' selected':''}>${esc(x)}</option>`)].join('');
