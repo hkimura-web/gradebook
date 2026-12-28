@@ -309,7 +309,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 o（ロック中の案内はクリックするまで表示）';
+const VER='2026-12-28 p（科目データの追加読み込み）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -642,7 +642,9 @@ const A={
  delT:e=>{const tt=D.tests[+e.dataset.i];if(tt&&lkd(tt.term))return lkMsg(tt.term);snap();D.tests.splice(+e.dataset.i,1);persist();R();msg('課題を削除しました（「読み込み前に戻す」で復元）')},
  applyDef:()=>{D.tests.forEach(t=>{if(lkd(t.term))return;t.a=D.cfg.dA;t.b=D.cfg.dB});persist();msg('全課題のA線・B線を初期値にそろえました。')}};
 const rdF=(x,cb)=>{const fl=x.files[0];if(!fl)return;fl.arrayBuffer().then(b=>{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(_){t=new TextDecoder('shift_jis').decode(b)}cb(t)});x.value=''};
-function restore(t){try{let o=JSON.parse(t);if(o.all&&o.all.books)o=o.all;if(o.books&&o.cur){snapAll();ALL=o;Object.values(ALL.books).forEach(b=>{b.demo=false});D=ALL.books[ALL.cur]}else if(o.cfg&&o.tests&&o.studs){snap();ALL.books[ALL.cur]=D=o}else throw 0;persist();R();msg('バックアップを読み込みました。')}catch(e){msg('バックアップを読み込めませんでした。')}}
+function restore(t){try{let o=JSON.parse(t);if(o.all&&o.all.books)o=o.all;if(o.books&&o.cur){snapAll();ALL=o;Object.values(ALL.books).forEach(b=>{b.demo=false});D=ALL.books[ALL.cur]}else if(o.cfg&&o.tests&&o.studs){snapAll();const g=b=>((b.meta||{}).grade||'')+' '+((b.meta||{}).subject||''),y=b=>(b.meta||{}).year||'';
+  let k=Object.keys(ALL.books).find(x=>g(ALL.books[x])===g(o)&&y(ALL.books[x])===y(o));const had=!!k;if(!k)k='b'+Date.now().toString(36);o.demo=false;ALL.books[k]=D=o;ALL.cur=k;persist();R();impDone(o.studs.length,g(o)+'を'+(had?'置き換えました。':'科目として追加しました。')+'生徒'+o.studs.length+'人・課題'+o.tests.length+'件。ほかの科目は変わっていません。');return}
+ else throw 0;persist();R();msg('バックアップを読み込みました。')}catch(e){msg('バックアップを読み込めませんでした。')}}
 function impQ(txt){const t=curQ();if(!t)return msg('先に合成課題を作ってください。');if(lkd(t.term))return lkMsg(t.term);const c=t.comp,rows=parseCSV(txt).filter(r=>r.some(x=>x.trim()!==''));
  const g=n=>{const r=rows.find(r=>r[0].trim()===n);return r&&num(r[1])?+r[1]:null};let h=0;while(h<rows.length&&rows[h][0].trim().startsWith('#'))h++;
  if(h>=rows.length)return msg('データ行が見つかりません。');const H=rows[h].map(x=>x.trim());
