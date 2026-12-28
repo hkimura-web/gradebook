@@ -117,11 +117,17 @@ th,td,td.n,th.fx,tr.gh th.fx{text-align:center}.sc{text-align:center}td.cm,td.pc
 #m table.ref th,#m table.ref td{border:1px solid var(--ln)}
 #m table.rpd .gs{border-left:4px solid var(--ln)}
 #m table.rpd td{vertical-align:middle}
+.tipq{margin-left:8px;width:26px;height:26px;border-radius:50%;border:2px solid var(--ac);background:var(--pn);color:var(--ac);font:700 15px/1 inherit;cursor:pointer;vertical-align:middle;padding:0}
+.tipq.top{width:auto;border-radius:14px;padding:0 12px;margin:0 0 8px}
+#tip{position:fixed;inset:0;z-index:100;background:rgba(10,18,30,.45);display:flex;align-items:center;justify-content:center;padding:16px;cursor:pointer}#tip[hidden]{display:none}
+#tip>div{background:var(--pn);color:var(--ink);border:3px solid var(--ac);border-radius:12px;padding:16px 22px;max-width:36em;max-height:80vh;overflow:auto}#tip h2{margin:0 0 8px;font-size:19px}#tip li{margin:8px 0;line-height:1.7}
+@media print{.tipq{display:none}}
 </style></head><body>
 <div id="done" role="alertdialog" aria-modal="true" aria-labelledby="doneh" hidden><div><h2 id="doneh"></h2><p id="donet"></p><button class="btn p" id="doneb">閉じる</button><p class="sub">画面のどこをクリックしても閉じます。</p></div></div>
 <button id="unpick" class="btn p" hidden></button>
 <aside id="float" aria-label="手順" hidden><div id="flbar"><b id="flh"></b><button class="btn" id="flmin">たたむ</button><button class="btn" id="flx" aria-label="閉じる">×</button></div><div id="flb"></div></aside>
 <div id="ask" role="dialog" aria-modal="true" aria-labelledby="askh" hidden><div><h2 id="askh">同期しますか？</h2><p id="askt"></p><button class="btn p" id="asky">同期する</button> <button class="btn" id="askn">やめる</button></div></div>
+<div id="tip" role="dialog" aria-modal="true" aria-labelledby="tiph" hidden><div><h2 id="tiph"></h2><ul id="tipb"></ul><p class="sub">画面のどこをクリックしても閉じます。</p></div></div>
 <header>
 <div id="upd" role="alert" hidden><span>新しいバージョンがあります。</span><button class="btn" id="updb">更新する</button></div>
 <h1 class="brand"><button id="home" title="トップページ（成績表）に戻る"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%232457a6%27/%3E%3Cg%20fill%3D%27%23fff%27%3E%3Crect%20x%3D%2711%27%20y%3D%2736%27%20width%3D%2711%27%20height%3D%2718%27%20rx%3D%272%27/%3E%3Crect%20x%3D%2727%27%20y%3D%2727%27%20width%3D%2711%27%20height%3D%2727%27%20rx%3D%272%27/%3E%3Crect%20x%3D%2743%27%20y%3D%2732%27%20width%3D%2711%27%20height%3D%2722%27%20rx%3D%272%27/%3E%3C/g%3E%3Cpath%20d%3D%27M22%2017l8%208%2016-16%27%20fill%3D%27none%27%20stroke%3D%27%23ffd257%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E" alt="" width="34" height="34">観点別評価算出システム</button></h1>
@@ -238,7 +244,7 @@ function vB(){const BL=D.bl||[],L=all().filter(r=>inF(r.s)),t=curQ();
  <h2>0. はじめに（最初に1回）</h2>
  <p class="sub">データが空のときは、最初に、①名簿、②これまでの点数、の順に入れます。</p>
  <div class="card"><b>① 名簿とひな形：ブレンドの成績入力CSVから作る</b><p class="sub" style="margin:4px 0">ブレンドから、クラスごとの成績入力CSVをダウンロードします。ファイル名に「1組」「5組」のように、組が入っている必要があります（ダウンロードしたままの名前で大丈夫です）。複数のファイルを、まとめて選べます。</p><div class="bar" style="margin:4px 0"><button class="btn p" data-a="impRoster">ブレンドのCSVから名簿を作る</button></div></div>
- <div class="card" style="margin-top:8px"><b>② 点数：いまのスプレッドシートから貼り付ける</b><p class="sub" style="margin:4px 0">スプレッドシートの「評価ノート」の、見出しの行（「通し番号」の行）から最後の行まで、列は左から課題の列まで、を選んでコピーして、下の枠に貼り付けます。ルーブリックなど、ABCを直接入力した列があるときは、「評価シート」の同じ範囲も、2つ目の枠に貼り付けてください。</p>
+ <div class="card" style="margin-top:8px"><b>② 課題ごとの点数（移行用）：スプレッドシートから貼り付ける</b><p class="sub" style="margin:4px 0">スプレッドシートの「評価ノート」の、見出しの行（「通し番号」の行）から最後の行まで、列は左から課題の列まで、を選んでコピーして、下の枠に貼り付けます。ルーブリックなど、ABCを直接入力した列があるときは、「評価シート」の同じ範囲も、2つ目の枠に貼り付けてください。</p>
  <label>シートの種類 ${sel([['std','スタンダード（1〜5組）'],['gle','GLE（6組）']],D.shk||'std','data-shk="1"')}</label>
  <p class="sub" style="margin:6px 0 2px">評価ノート</p><textarea id="tsn" class="cpbox" style="display:block" placeholder="ここに貼り付けます"></textarea>
  <p class="sub" style="margin:6px 0 2px">評価シート（任意）</p><textarea id="tss" class="cpbox" style="display:block" placeholder="ここに貼り付けます（任意）"></textarea>
@@ -325,7 +331,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 zf（コピーの見出し文字を削除）';
+const VER='2026-12-28 zg（「？」の説明を追加）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -964,4 +970,34 @@ A.newYear=async()=>{if(Date.now()-yArm>8000){yArm=Date.now();return msg('新し�
   Object.assign(b,{studs:[],lock:{},todo:{},bl:[],term:1,kkPer:1,view:'g',cls:'',grp:'',kzf:'',qsel:'',warn:false,kwarn:false,demo:false});b.meta.year=n;
   if(lockOld)o.lock={1:true,2:true,3:true};ALL.books[id]=b;if(!first||(b.meta.subject===cur.subject&&b.meta.grade===cur.grade))first=id});
  ALL.cur=first;D=ALL.books[first];persist();R();impDone(keys.length,`${n}年度の科目を${keys.length}件作りました。名簿は「取り込み・出力」から入れてください。`)};
+/* ---- 「？」の説明（画面|見出しの先頭|題|説明;説明）。見出しが空なら画面の上に出す ---- */
+const TIPS=`b|① 名簿|① 名簿とひな形|ブレンドの「成績入力CSV」から、生徒の名簿とひな形を作ります。;最初に1回と、生徒が増えたときに使います。;ファイル名から組を読むので、名前は変えないでください。
+b|② 課題ごと|② 課題ごとの点数（移行用）|入るのは素点ではなく、課題ごとの点数（漢字テスト、期末の観点別、提出物など）です。この点数から観点別のABCと評定が計算されます。;今まで使っていたスプレッドシートから、最初に移すための欄です。;「名前」の右の列から順にアプリの課題へ入ります。順番が違うと、ずれて入ります。;テストを1つ追加するだけなら「点数の一括入力」が安全です。;間違えたら「読み込み前に戻す」で取り消せます。
+b|③ 学期ごと|③ 素点のCSV|定期テストの素点を入れます。素点は記録とブレンド提出用で、評定の計算には使いません。;見出しは「学期,組,番号,氏名,素点,欠席」です。;ファイルにある学期の素点は、全員分を消してから入れ直します。
+b|1. 採点ナビ|1. 採点ナビCSV|合計得点は素点になります。知識・思考の合計は、選んだ課題に入ります。;先に学期と入力先を選んでから読み込みます。
+b|2. ブレンド|2. ブレンドのひな形CSV|先に、提出する学期のブレンドのCSV（成績入力）を読み込みます。;そのあと「書き出す」を押すと、同じ形に成績が入ったCSVができます。
+b|3. 素点|3. 素点・欠席・評価不能|素点を手で直し、欠席や評価不能を指定する欄です。;「欠席」はブレンドに欠席として出ます。「評価不能」は観点と評定が空欄になり、評定保留になります。;当てはまる生徒がいなければ、何もしなくて大丈夫です。
+n|点数の一括入力|点数の一括入力|選んだ課題の点数だけを書き換えます。名簿やほかの課題は変わりません。;新しいテストは、先に「設定」の「課題と基準」で追加します。;「内容を確認する」で確かめてから反映します。
+q||小テスト|回ごとの小テストの点を記録します。;「合成課題」は、小テストなどを配点どおりに合わせて1つの課題の点にする機能です。
+t||課題と基準|課題は、テストや提出物の1つ1つです。どの観点か、満点、学期を決めます。;A線・B線は、満点に対する％です。A線以上がA、B線以上がB、それ未満がCです。
+s|観点と重み|観点と重み|到達度を出すときの、3つの観点の比率です。変えると評定が変わることがあります。
+s|観点別ABCの境界|観点別ABCの境界|観点ごとの達成率がいくつ以上ならA、Bになるかを決めます。
+s|評定の境界|評定の境界|到達度がいくつ以上なら評定がいくつになるかを決めます。
+g|ロック|ロック|確定した学期をロックすると、点数・基準・素点が変更できなくなります。;直すときは、もう一度押して解除します。
+k||欠課時数|ブレンドの出欠内訳CSVを読み込むと、欠課時数が出ます。;単位数とデータの時点で、注意・危険・アウトの基準が変わります。;年間の基準に達した生徒は、設定により1・2学期の評定が1になります。
+p|評定分布表|評定分布表|太い仕切りで区切られたまとまりごとに、左のコピーボタンでコピーして提出用シートに貼ります。;合計と平均値はコピーされません。
+p|不振者報告書|不振者報告書|評定1と欠課超過の生徒を、全科目まとめて出します。;「コピー」を押して、提出用の表に貼ります。
+p|国語科|国語科 成績報告書|国語科に出す報告の欄です。欄ごとにコピーして貼り付けます。
+z|講座の設定|講座の設定|「組」はホームルーム、「講座」は授業を受けるグループです。;設定すると、上の「講座」で絞り込めます。;出欠CSVのファイル名に①や「講座1」があれば、自動で付きます。
+f|提出前の確認|提出前の確認|ブレンドに出す前の点検です。「要確認」の項目を直してから書き出します。;空欄には、欠席や対象外で正しいものも含まれます。
+w|年度の切り替え|年度の切り替え|学年末の提出がすべて終わってから使います。;課題と基準を引き継いだ、生徒のいない新年度の科目を作ります。;過去の成績は、上の「年度」で見られます。
+y|接続の設定|接続の設定|データを保存する非公開のリポジトリと、トークンを入れます。PCごとに1回です。;トークンは人に見せないでください。
+y|過去の版|過去の版に戻す|GitHubに保存した時点に、全科目を戻します。;戻したあとは、内容を確認してから保存します。`.split('\n').map(l=>{const[v,h,t,b]=l.split('|');return{v,h,t,b:b.split(';')}});
+function paintTips(){const m=$('#m');TIPS.forEach((x,i)=>{if(x.v!==D.view||m.querySelector(`[data-tip="${i}"]`))return;
+ const el=x.h&&[...m.querySelectorAll('h2,h3,b,.dl')].find(e=>!e.closest('table,summary,.help')&&e.textContent.trim().startsWith(x.h));if(x.h&&!el)return;
+ const b=document.createElement('button');b.type='button';b.className=x.h?'tipq':'tipq top';b.textContent=x.h?'？':'？ この画面の説明';b.dataset.tip=i;b.setAttribute('aria-label',x.t+'の説明');x.h?el.appendChild(b):m.prepend(b)})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tip]');if(!b)return;e.preventDefault();const x=TIPS[+b.dataset.tip];$('#tiph').textContent=x.t;$('#tipb').innerHTML=x.b.map(l=>`<li>${esc(l)}</li>`).join('');$('#tip').hidden=false});
+$('#tip').onclick=()=>{$('#tip').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#tip').hidden=true});
+new MutationObserver(paintTips).observe($('#m'),{childList:true,subtree:true});paintTips();
 </script></body></html>
