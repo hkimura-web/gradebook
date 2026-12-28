@@ -107,6 +107,7 @@ th,td,td.n,th.fx,tr.gh th.fx{text-align:center}.sc{text-align:center}td.cm,td.pc
 .sp13{display:inline-block;margin-left:4px;padding:0 6px;border-radius:5px;background:#5b4bc4;color:#fff;font-size:12px;font-weight:700;line-height:1.6;white-space:nowrap;vertical-align:middle}
 #hq{width:100%;max-width:36em;font-size:18px;padding:10px 14px;border:2px solid var(--ac);border-radius:10px;margin-bottom:8px}.help{background:var(--pn);color:var(--ink);border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:10px 14px;margin:8px 0;max-width:52em}.help summary{cursor:pointer;font-weight:700}.help summary span{display:inline-block;min-width:6.5em;font-size:12px;font-weight:400;opacity:.7}.help li{margin:6px 0;line-height:1.6}
 .qh{margin:0 0 10px}.qh>summary{cursor:pointer;display:inline-block;padding:6px 14px;border:1px solid var(--ac);border-radius:8px;font-weight:700}@media print{.qh{display:none}}.todo{background:var(--pn);color:var(--ink);border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:10px 14px;margin:8px 0;max-width:52em}.todo label{font-weight:700;margin-right:10px;cursor:pointer}.todo.done{opacity:.55}.todo li{margin:4px 0}
+#float{position:fixed;right:16px;top:90px;z-index:85;width:320px;max-width:calc(100vw - 16px);background:var(--pn);color:var(--ink);border:2px solid var(--ac);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.3);overflow:hidden}#float[hidden]{display:none}#flbar{display:flex;gap:6px;align-items:center;padding:8px 10px;cursor:move;touch-action:none;user-select:none;border-bottom:1px solid rgba(128,128,128,.35)}#flh{flex:1;font-size:14px}#flbar .btn{padding:2px 8px}#flb{max-height:50vh;overflow:auto;padding:8px 10px}#float.min #flb{display:none}.fls{display:flex;gap:8px;width:100%;text-align:left;background:none;color:inherit;border:0;border-radius:8px;padding:6px;font:inherit;font-size:14px;line-height:1.5;cursor:pointer}.fls b{min-width:1.5em}.fls.now{background:color-mix(in srgb,#3fae6a 18%,transparent);font-weight:700}.fls.ok{opacity:.5}#flb p{font-size:12px;opacity:.7;margin:6px 0}@media print{#float{display:none}}
 #msg.lockwarn:not(:empty){position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:90;width:max-content;max-width:calc(100% - 24px);background:var(--pn);color:var(--C);border:3px solid var(--C);border-radius:10px;padding:10px 20px;font-size:20px;line-height:1.5;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 @media screen{
 #m tbody tr:hover>td,#m tbody tr.pick>td{background-image:linear-gradient(rgba(255,214,0,.16),rgba(255,214,0,.16))!important}
@@ -115,6 +116,7 @@ th,td,td.n,th.fx,tr.gh th.fx{text-align:center}.sc{text-align:center}td.cm,td.pc
 </style></head><body>
 <div id="done" role="alertdialog" aria-modal="true" aria-labelledby="doneh" hidden><div><h2 id="doneh"></h2><p id="donet"></p><button class="btn p" id="doneb">閉じる</button><p class="sub">画面のどこをクリックしても閉じます。</p></div></div>
 <button id="unpick" class="btn p" hidden></button>
+<aside id="float" aria-label="手順" hidden><div id="flbar"><b id="flh"></b><button class="btn" id="flmin">たたむ</button><button class="btn" id="flx" aria-label="閉じる">×</button></div><div id="flb"></div></aside>
 <div id="ask" role="dialog" aria-modal="true" aria-labelledby="askh" hidden><div><h2 id="askh">同期しますか？</h2><p id="askt"></p><button class="btn p" id="asky">同期する</button> <button class="btn" id="askn">やめる</button></div></div>
 <header>
 <div id="upd" role="alert" hidden><span>新しいバージョンがあります。</span><button class="btn" id="updb">更新する</button></div>
@@ -319,7 +321,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 x（画面ごとの使い方と学期末チェックリスト）';
+const VER='2026-12-28 y（手順の小窓）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -628,7 +630,7 @@ let HQ='';
 const hNorm=x=>String(x).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 const hHit=(h,q)=>{const t=hNorm([h.c,h.t,h.k,...h.s].join(' '));return hNorm(q).split(/\s+/).filter(Boolean).every(w=>t.includes(w))};
 function hList(){const L=HELP.filter(h=>hHit(h,HQ));if(!L.length)return'<p class="note">見つかりません。「欠課」「取り込み」「保存」など、短い言葉で試してください。</p>';
- return`<p class="sub">${L.length}件</p>`+L.map(h=>`<details class="help"${HQ&&L.length<=3?' open':''}><summary><span>${h.c}</span>${h.t}</summary><ol>${h.s.map(x=>`<li>${x}</li>`).join('')}</ol><button class="btn p" data-v="${h.v}">この画面を開く</button></details>`).join('')}
+ return`<p class="sub">${L.length}件</p>`+L.map(h=>`<details class="help"${HQ&&L.length<=3?' open':''}><summary><span>${h.c}</span>${h.t}</summary><ol>${h.s.map(x=>`<li>${x}</li>`).join('')}</ol><button class="btn p" data-v="${h.v}" data-float="${h.t}">手順を出したまま画面を開く</button></details>`).join('')}
 function vH(){return`<h2>使用マニュアル</h2><input id="hq" type="search" placeholder="🔍 言葉を入れて検索（例: 欠課、学期、CSV、保存）" value="${esc(HQ)}" autocomplete="off">
  <div class="bar">${['欠課','学期','取り込み','報告書','保存'].map(w=>`<button class="btn" data-hq="${w}">${w}</button>`).join('')}<button class="btn" data-hq="">すべて</button></div><div id="hl">${hList()}</div>`}
 document.addEventListener('input',e=>{if(e.target.id==='hq'){HQ=e.target.value;$('#hl').innerHTML=hList()}});
@@ -638,7 +640,7 @@ HELP.push(...[['見る・確認','素点表を見る・保存する','素点 平
  ['見る・確認','集計を見る','平均 分布 組別 ABC','m',['上の「科目」「集計範囲」を選ぶ','評定の人数と平均、観点別ABCの人数、課題ごとの平均を確認する']],
  ['欠課','欠課の基準の時間数を調べる','結果 早見表 単位 時間','r',['「設定」→「欠課早見表」を開く','科目の単位数と時期（学期）の欄を見る','一般は5分の1、3分の1申請の生徒は3分の1の欄を見る']],
  ['保存・復元','学期末にやることを順番に進める','チェックリスト 学期末 やること 楽器','l',['「使い方」→「学期末チェックリスト」を開く','上の「科目」と「集計範囲」を選ぶ','上から順に作業し、終わった項目にチェックを入れる','右上の表示を押して保存する']]].map(([c,t,k,v,s])=>({c,t,k,v,s})));
-const helpItem=h=>`<details class="help"><summary><span>${h.c}</span>${h.t}</summary><ol>${h.s.map(x=>`<li>${x}</li>`).join('')}</ol></details>`;
+const helpItem=h=>`<details class="help"><summary><span>${h.c}</span>${h.t}</summary><ol>${h.s.map(x=>`<li>${x}</li>`).join('')}</ol><button class="btn" data-float="${h.t}">この手順を小窓で出す</button></details>`;
 const qhOpen=new Set();
 const qh=v=>{const L=HELP.filter(h=>h.v===v);return L.length?`<details class="qh" data-qh="${v}"${qhOpen.has(v)?' open':''}><summary>？ この画面の使い方</summary>${L.map(helpItem).join('')}</details>`:''};
 document.addEventListener('toggle',e=>{const v=e.target.dataset&&e.target.dataset.qh;if(v)e.target.open?qhOpen.add(v):qhOpen.delete(v)},true);
@@ -647,9 +649,29 @@ const TODO=[['task','課題・満点・基準を確認する','t','課題（テ�
  ['score','点数・素点を入れる','b','採点ナビのCSVを取り込む'],['hold','欠席・評価不能を確認する','b','評価不能（評定保留）にする'],['st','留学・転出・退学の状態を確認する','g','長期留学・転出・退学・留学生の設定'],['chk','点検で入力もれを確認する','c','入力もれや問題を点検する'],
  ['dist','評定分布と評定1・2、欠課超過を確認する','g','欠課で評定1になった理由を調べる'],['blend','ブレンドに成績を出す','b','ブレンドに成績を出す'],['rep','報告書を作って貼り付ける','p','評定分布表・不振者・国語科の報告書を作る'],['bk','バックアップを保存する','d','ファイルにバックアップする'],['lock','終わった学期をロックする','g','新しい学期の成績を入れる'],['save','GitHubに保存する','y','GitHubに保存する・読み込む']];
 function vL(){const done=(D.todo||{})[D.term]||{},n=TODO.filter(x=>done[x[0]]).length;
- return`<h2>学期末チェックリスト（${esc((D.meta||{}).subject||'')}・${D.term===3?'学年末':D.term+'学期'}）</h2><p class="sub">上の「科目」と「集計範囲」ごとに記録します。<b>${n} / ${TODO.length} 完了</b>　チェックしたら、右上の表示から保存してください。</p>`+TODO.map(([id,t,v,h],i)=>{const m=HELP.find(x=>x.t===h);return`<div class="todo${done[id]?' done':''}"><label><input type="checkbox" data-todo="${id}"${done[id]?' checked':''}> ${i+1}. ${t}</label> <button class="btn" data-v="${v}">画面を開く</button>${m?`<details><summary>手順を見る</summary><ol>${m.s.map(x=>`<li>${x}</li>`).join('')}</ol></details>`:''}</div>`}).join('')}
+ return`<h2>学期末チェックリスト（${esc((D.meta||{}).subject||'')}・${D.term===3?'学年末':D.term+'学期'}）</h2><p class="sub">上の「科目」と「集計範囲」ごとに記録します。<b>${n} / ${TODO.length} 完了</b>　チェックしたら、右上の表示から保存してください。</p>`+TODO.map(([id,t,v,h],i)=>{const m=HELP.find(x=>x.t===h);return`<div class="todo${done[id]?' done':''}"><label><input type="checkbox" data-todo="${id}"${done[id]?' checked':''}> ${i+1}. ${t}</label> <button class="btn" data-v="${v}" data-float="${h}">画面を開く</button>${m?`<details><summary>手順を見る</summary><ol>${m.s.map(x=>`<li>${x}</li>`).join('')}</ol></details>`:''}</div>`}).join('')}
 document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.todo;if(!id)return;D.todo=D.todo||{};const d=D.todo[D.term]=D.todo[D.term]||{};if(e.target.checked)d[id]=true;else delete d[id];persist();R()});
 const V={l:vL,h:vH,g:vG,d:vD,u:vU,x:vX,y:vY,m:vM,b:vB,p:vP,k:vK,r:vR,q:vQ,t:vT,s:vS,c:vC};
+/* ---- 手順の小窓（画面を移っても残る・ドラッグで移動） ---- */
+const FL={t:'',done:{},min:false,x:null,y:null};
+const flEl=()=>$('#float');
+function flPlace(){const f=flEl();if(FL.x==null)return;const W=window.innerWidth,H=window.innerHeight;
+ FL.x=Math.max(0,Math.min(FL.x,W-Math.min(f.offsetWidth||320,W)));FL.y=Math.max(0,Math.min(FL.y,H-48));
+ f.style.left=FL.x+'px';f.style.top=FL.y+'px';f.style.right='auto'}
+function flDraw(){const f=flEl(),h=HELP.find(x=>x.t===FL.t);f.hidden=!h;if(!h)return;const d=FL.done[h.t]||(FL.done[h.t]=[]),cur=h.s.findIndex((_,i)=>!d[i]);
+ f.classList.toggle('min',FL.min);
+ $('#flh').textContent=h.t;$('#flmin').textContent=FL.min?'開く':'たたむ';
+ $('#flb').innerHTML=h.s.map((x,i)=>`<button class="fls${d[i]?' ok':i===cur?' now':''}" data-fls="${i}"><b>${d[i]?'✓':i+1}</b><span>${x}</span></button>`).join('')+(cur<0?'<p>すべて終わりました。</p>':'<p>終わった手順を押すと ✓ が付きます。</p>')+`<button class="btn" data-v="${h.v}">この作業の画面へ</button>`;flPlace()}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+ const o=t.closest('[data-float]');if(o){if(FL.t!==o.dataset.float)FL.done[o.dataset.float]=[];FL.t=o.dataset.float;FL.min=false;flDraw();return}
+ const s=t.closest('[data-fls]');if(s){const d=FL.done[FL.t],i=+s.dataset.fls;d[i]=!d[i];flDraw()}});
+$('#flmin').onclick=()=>{FL.min=!FL.min;flDraw()};
+$('#flx').onclick=()=>{FL.t='';flDraw()};
+{let g=null;const bar=$('#flbar');
+ bar.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=flEl().getBoundingClientRect();g={dx:e.clientX-r.left,dy:e.clientY-r.top};if(bar.setPointerCapture&&e.pointerId!=null)bar.setPointerCapture(e.pointerId);e.preventDefault()});
+ bar.addEventListener('pointermove',e=>{if(!g)return;FL.x=e.clientX-g.dx;FL.y=e.clientY-g.dy;flPlace()});
+ ['pointerup','pointercancel'].forEach(n=>bar.addEventListener(n,()=>g=null));
+ window.addEventListener('resize',()=>{if(!flEl().hidden)flPlace()})}
 Object.keys(V).forEach(k=>{if(k!=='h'&&k!=='l'){const f=V[k];V[k]=()=>qh(k)+f()}});
 function R(){recomp();KC();D.kkPer=D.kkPer||2;D.meta=D.meta||{year:'2026',grade:'高校1年',subject:'現代の国語'};const mt=D.meta;$('#ttl').textContent=[mt.grade,mt.subject].filter(Boolean).join(' ');$('#yg').textContent=mt.year?mt.year+'年度':'';document.title=(mt.subject?mt.subject+'｜':'')+'観点別評価算出システム';const w=$('#m'),tw=w.querySelector('.tw'),p=tw?[tw.scrollLeft,tw.scrollTop]:[0,0];
  $('#term').innerHTML=TERMS.map(([k,l])=>`<option value="${k}"${k==D.term?' selected':''}>${l}</option>`).join('');
