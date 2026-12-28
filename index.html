@@ -322,7 +322,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 za（点数の一括入力）';
+const VER='2026-12-28 zb（マニュアルに一括入力の2つの方法）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -711,7 +711,8 @@ document.addEventListener('input',e=>{if(e.target.id==='nbx'){NB.text=e.target.v
 document.addEventListener('change',e=>{const x=e.target;if(x.id==='nbt'){NB.t=x.value;NB.plan=null;R()}
  else if(x.id==='nbf'&&x.files[0]){const f=x.files[0],r=new FileReader();r.onload=()=>{let s=new TextDecoder('utf-8').decode(r.result);if(s.includes('\ufffd'))s=new TextDecoder('shift_jis').decode(r.result);NB.text=s.replace(/^\ufeff/,'');NB.plan=null;if(nbTask())nbCheck();else{R();msg('① の課題を選んでから「内容を確認する」を押してください。')}};r.readAsArrayBuffer(f)}});
 V.n=vN;
-HELP.push({c:'取り込み',t:'手でつけた点数をまとめて入れる（スプレッドシート・CSV）',k:'漢字テスト 冬休み 一括 貼り付け 楽器 学期 csv 点数',v:'n',s:['「設定」→「課題と基準」で課題（名前・観点・満点・学期）を追加する','「取り込み・出力」→「点数の一括入力」を開き、課題を選ぶ','スプレッドシートの「組・番号・点数」を見出しごとコピーして貼り付ける','「内容を確認する」を押し、人数と入らない行を確認する','「この内容を反映する」を押して保存する']});
+HELP.push(...[['貼り付ける（いちばん簡単）',['「設定」→「課題と基準」で課題（名前・観点・満点・学期）を追加する','「取り込み・出力」→「点数の一括入力」を開き、課題を選ぶ','スプレッドシートの「組・番号・点数」の列を、見出しの行ごとコピーする（氏名の列があってもよい）','入力欄に貼り付けて「内容を確認する」を押す','点数が入る人数と、入らない行の理由を確認する','「この内容を反映する」を押す','右上の表示を押して保存する']],
+ ['空のCSVを使う',['「設定」→「課題と基準」で課題（名前・観点・満点・学期）を追加する','「取り込み・出力」→「点数の一括入力」を開き、課題を選ぶ','「入力用の空のCSVを保存」を押す','保存したCSVの「点数」の列に点数を入れて、CSV形式のまま保存する（組と番号で並びが合うか確認してから貼る）','「CSVを読み込む」を押してファイルを選ぶ','点数が入る人数と、入らない行の理由を確認する','「この内容を反映する」を押して保存する']]].map(([m,s])=>({c:'取り込み',t:'手でつけた点数をまとめて入れる：'+m,k:'漢字テスト 冬休み 一括 貼り付け スプレッドシート 楽器 学期 csv 点数',v:'n',s})));
 Object.keys(V).forEach(k=>{if(k!=='h'&&k!=='l'){const f=V[k];V[k]=()=>qh(k)+f()}});
 function R(){recomp();KC();D.kkPer=D.kkPer||2;D.meta=D.meta||{year:'2026',grade:'高校1年',subject:'現代の国語'};const mt=D.meta;$('#ttl').textContent=[mt.grade,mt.subject].filter(Boolean).join(' ');$('#yg').textContent=mt.year?mt.year+'年度':'';document.title=(mt.subject?mt.subject+'｜':'')+'観点別評価算出システム';const w=$('#m'),tw=w.querySelector('.tw'),p=tw?[tw.scrollLeft,tw.scrollTop]:[0,0];
  $('#term').innerHTML=TERMS.map(([k,l])=>`<option value="${k}"${k==D.term?' selected':''}>${l}</option>`).join('');
