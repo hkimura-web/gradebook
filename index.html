@@ -104,6 +104,7 @@ th,td,td.n,th.fx,tr.gh th.fx{text-align:center}.sc{text-align:center}td.cm,td.pc
 .distrow .chip.sum{border:2px solid var(--ac)}.distrow .gap{display:inline-block;width:28px}
 .brand button{display:flex;align-items:center;gap:12px}.brand img{flex:none;border-radius:8px;box-shadow:0 0 0 2px rgba(255,255,255,.75)}
 #unpick{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:80;box-shadow:0 4px 14px rgba(0,0,0,.3)}#unpick[hidden]{display:none}@media print{#unpick{display:none}}
+.sp13{display:inline-block;margin-left:4px;padding:0 6px;border-radius:5px;background:#5b4bc4;color:#fff;font-size:12px;font-weight:700;line-height:1.6;white-space:nowrap;vertical-align:middle}
 #msg.lockwarn:not(:empty){position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:90;width:max-content;max-width:calc(100% - 24px);background:var(--pn);color:var(--C);border:3px solid var(--C);border-radius:10px;padding:10px 20px;font-size:20px;line-height:1.5;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 @media screen{
 #m tbody tr:hover>td,#m tbody tr.pick>td{background-image:linear-gradient(rgba(255,214,0,.16),rgba(255,214,0,.16))!important}
@@ -316,7 +317,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 u（表の行を何人でも色付け）';
+const VER='2026-12-28 v（成績表に3分の1申請の印）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -465,7 +466,9 @@ function kkSt(s){const c=KC(),a=s.ab;if(!a)return null;const p=D.kkPer||2,u=c.un
  return{k,u,p,A,warn,dang,lvl:k>=dang?2:k>=warn?1:0,sev:k>=A?3:0,margin:A-1-k}}
 const kkNm=x=>x.slice(0,8).map(r=>`${r.s.cls}組 ${r.s.name}（${(kkSt(r.s)||{}).k}時間）`).join('、')+(x.length>8?' ほか':'');
 const kkBanner=(a,d,w)=>a.length||d.length||w.length?`<div class="alert"><b>欠課時数 アウト（単位不認定）: ${a.length}人</b>${a.length?'（'+kkNm(a)+'）':''}　<b class="o">危険: ${d.length}人</b>${d.length?'（'+kkNm(d)+'）':''}　<b class="o">注意: ${w.length}人</b>${w.length?'（'+kkNm(w)+'）':''}${a.length?'<br>年間の基準に達しており、単位の修得が認められません。学校への報告が必要です。':''}</div>`:'';
-const kkCell=s=>{const k=kkSt(s);if(!k)return'<td class="n">–</td>';if(k.jhs)return`<td class="n k0">${k.k}</td>`;return`<td class="n k${k.lvl}" title="${k.u}単位 ${KPN[k.p-1]}：注意${k.warn}時間以上／危険${k.dang}時間以上／年間${k.A}時間以上で単位不認定${s.sp?'（3分の1申請あり）':''}">${k.k}<small> /${k.A-1}</small>${s.sp?' <small>1/3</small>':''}</td>`};
+/* 3分の1申請の印（見るだけ。変更は欠課時数のページ） */
+const spMark=s=>s.sp&&!isJHS()?' <span class="sp13" title="3分の1申請あり。チェックは欠課時数のページで変更します">1/3申請</span>':'';
+const kkCell=s=>{const k=kkSt(s);if(!k)return`<td class="n">–${spMark(s)}</td>`;if(k.jhs)return`<td class="n k0">${k.k}</td>`;return`<td class="n k${k.lvl}" title="${k.u}単位 ${KPN[k.p-1]}：注意${k.warn}時間以上／危険${k.dang}時間以上／年間${k.A}時間以上で単位不認定${s.sp?'（3分の1申請あり）':''}">${k.k}<small> /${k.A-1}</small>${spMark(s)}</td>`};
 function vK(){const c=KC(),p=D.kkPer||2,u=c.units,L0=D.studs.map((s,i)=>({s,i,k:kkSt(s)})).filter(r=>inF(r.s));
  const act=L0.filter(r=>!r.s.st&&r.k),A3=act.filter(r=>r.k.sev===3),D2=act.filter(r=>r.k.lvl===2&&r.k.sev<3),W1=act.filter(r=>r.k.lvl===1),L=D.kwarn?act.filter(r=>r.k.lvl>0):L0;
  const S3=[`style="left:0;width:56px;min-width:56px;max-width:56px"`,`style="left:56px;width:96px;min-width:96px;max-width:96px"`,`style="left:152px;width:140px;min-width:140px;max-width:140px"`];
@@ -495,7 +498,7 @@ function vG(){const rs=all(),L0=rs.filter(r=>inF(r.s)),T=inc(),H=D.hide||{},K=D.
  const act=L0.filter(r=>!r.s.st),dist=[5,4,3,2,1].map(g=>[g,act.filter(r=>r.c.g===g).length]),nOut=L0.filter(r=>r.s.st==='転出'||r.s.st==='退学').length,nRy=L0.filter(r=>r.s.st==='長期留学').length,nIn=L0.filter(r=>r.s.st==='留学生').length;
  const ones=act.filter(r=>r.c.g===1),twos=act.filter(r=>r.c.g===2),L=D.warn?act.filter(r=>r.c.g===1||r.c.g===2||((kkSt(r.s)||{}).lvl>0)):L0,kA=act.map(r=>({r,k:kkSt(r.s)})).filter(x=>x.k),k3=kA.filter(x=>x.k.sev===3).map(x=>x.r),k2=kA.filter(x=>x.k.lvl===2&&x.k.sev<3).map(x=>x.r),k1=kA.filter(x=>x.k.lvl===1).map(x=>x.r);
  const vt=T.filter(t=>!H['tt'+t.term]).sort((a,b)=>a.term-b.term);
- let x=0;const fx={};[['cls',FW.cls],['id',FW.id],['nm',FW.nm],['kk',104]].forEach(([k,w])=>{if(k==='nm'||!H[k]){fx[k]=[x,w];x+=w}});
+ let x=0;const fx={};[['cls',FW.cls],['id',FW.id],['nm',FW.nm],['kk',D.studs.some(s=>s.sp)&&!isJHS()?150:104]].forEach(([k,w])=>{if(k==='nm'||!H[k]){fx[k]=[x,w];x+=w}});
  const st=k=>`style="left:${fx[k][0]}px;width:${fx[k][1]}px;min-width:${fx[k][1]}px;max-width:${fx[k][1]}px"`;
  const gp=[['',Object.keys(fx).length]];[1,2,3].forEach(k=>{const n=vt.filter(t=>t.term===k).length;if(n)gp.push([k+'学期の課題',n])});
  if(!H.sd)gp.push(['素点（定期テスト合計）',3]);if(!H.kan)gp.push(['観点別',K.length]);const nr=['tot','g','rk'].filter(k=>!H[k]).length;if(nr)gp.push(['結果',nr]);
