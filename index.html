@@ -103,6 +103,7 @@ th,td,td.n,th.fx,tr.gh th.fx{text-align:center}.sc{text-align:center}td.cm,td.pc
 #ask{position:fixed;inset:0;z-index:100;background:rgba(10,18,30,.45);display:flex;align-items:center;justify-content:center;padding:16px}#ask[hidden]{display:none}#ask>div{background:var(--pn);border:3px solid var(--ac);border-radius:12px;padding:18px 24px;max-width:30em;text-align:center}#ask h2{margin:0 0 8px;font-size:21px}
 .distrow .chip.sum{border:2px solid var(--ac)}.distrow .gap{display:inline-block;width:28px}
 .brand button{display:flex;align-items:center;gap:12px}.brand img{flex:none;border-radius:8px;box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+#msg.lockwarn:not(:empty){position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:90;width:max-content;max-width:calc(100% - 24px);background:var(--pn);color:var(--C);border:3px solid var(--C);border-radius:10px;padding:10px 20px;font-size:20px;line-height:1.5;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 </style></head><body>
 <div id="done" role="alertdialog" aria-modal="true" aria-labelledby="doneh" hidden><div><h2 id="doneh"></h2><p id="donet"></p><button class="btn p" id="doneb">閉じる</button><p class="sub">画面のどこをクリックしても閉じます。</p></div></div>
 <div id="ask" role="dialog" aria-modal="true" aria-labelledby="askh" hidden><div><h2 id="askh">同期しますか？</h2><p id="askt"></p><button class="btn p" id="asky">同期する</button> <button class="btn" id="askn">やめる</button></div></div>
@@ -148,7 +149,7 @@ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(ALL));
 const snapSet=o=>{try{localStorage.removeItem(PREV);localStorage.setItem(PREV,JSON.stringify(o))}catch(e){}};
 const snap=()=>snapSet({k:ALL.cur,d:D});
 const snapAll=()=>snapSet({all:ALL,sha:ghRaw().sha||''});
-let tm;const msg=t=>{$('#msg').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('#msg').textContent='',9000)};
+let tm;const msg=t=>{$('#msg').className=/ロック中/.test(t)?'lockwarn':'';$('#msg').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('#msg').textContent='',9000)};
 
 /* ---- 計算 ---- */
 const num=v=>/^\s*-?\d+(\.\d+)?\s*$/.test(String(v??''));
@@ -308,7 +309,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 l（バナーにアイコンを表示）';
+const VER='2026-12-28 m（ロック中の案内を赤く大きく表示）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
