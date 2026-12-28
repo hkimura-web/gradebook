@@ -149,7 +149,7 @@ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(ALL));
 const snapSet=o=>{try{localStorage.removeItem(PREV);localStorage.setItem(PREV,JSON.stringify(o))}catch(e){}};
 const snap=()=>snapSet({k:ALL.cur,d:D});
 const snapAll=()=>snapSet({all:ALL,sha:ghRaw().sha||''});
-let tm;const msg=t=>{$('#msg').className=/ロック中/.test(t)?'lockwarn':'';$('#msg').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('#msg').textContent='',9000)};
+let tm;const msg=t=>{$('#msg').className=/ロック中/.test(t)?'lockwarn':'';$('#msg').textContent=t;clearTimeout(tm);if(!/ロック中/.test(t))tm=setTimeout(()=>$('#msg').textContent='',9000)};
 
 /* ---- 計算 ---- */
 const num=v=>/^\s*-?\d+(\.\d+)?\s*$/.test(String(v??''));
@@ -309,7 +309,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 n（ロック中の案内を画面の中央に表示）';
+const VER='2026-12-28 o（ロック中の案内はクリックするまで表示）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -762,4 +762,5 @@ $('#asky').onclick=()=>{$('#ask').hidden=true;quickSave()};
 $('#askn').onclick=()=>{$('#ask').hidden=true};
 $('#ask').onclick=e=>{if(e&&e.target&&e.target.id==='ask')$('#ask').hidden=true};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ask').hidden=true});
+document.addEventListener('pointerdown',()=>{const m=$('#msg');if(m.className==='lockwarn'){m.textContent='';m.className=''}},true);
 </script></body></html>
