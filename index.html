@@ -169,7 +169,7 @@ function qs(s,t){const q=(s.q&&s.q[t.id])||[];let sum=0,n=0;q.forEach(v=>{v=QN(v
 function compVal(s,t){const c=t.comp,a=qs(s,t),ek=s.ek&&s.ek[t.id];if(a.avg==null||!num(ek))return'';
  return String(Math.round(((a.avg/c.qmax)*c.wq/100+(+ek/c.em)*(1-c.wq/100))*100+1e-9))}
 const recomp=()=>D.tests.filter(t=>t.comp).forEach(t=>D.studs.forEach(s=>{s.sc[t.id]=compVal(s,t)}));
-const nmz=x=>String(x||'').replace(/\s/g,'');
+const nmz=x=>(String(x||'').replace(/\s/g,'')).replace(/﨑/g,'崎').replace(/髙/g,'高');
 const noOf=s=>{const m=/(\d{2})$/.exec(s.id||'');return s.no||(m?String(+m[1]):'')};
 function findS(cls,no,name,id){let s=id&&D.studs.find(x=>x.id===id);
  if(!s&&no){s=D.studs.find(x=>String(x.cls)===String(cls)&&noOf(x)===String(+no));if(s&&name&&nmz(s.name)!==nmz(name))return null}
@@ -314,7 +314,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 s（注意の表示を中央に赤字で）';
+const VER='2026-12-28 t（名前の異体字を同じ字として照合）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
