@@ -114,6 +114,9 @@ th,td,td.n,th.fx,tr.gh th.fx{text-align:center}.sc{text-align:center}td.cm,td.pc
 #m tbody tr:hover>td,#m tbody tr.pick>td{background-image:linear-gradient(rgba(255,214,0,.16),rgba(255,214,0,.16))!important}
 #m tbody tr:hover>td input,#m tbody tr.pick>td input{background-color:#fffbe3;color:#111}
 }
+#m table.ref th,#m table.ref td{border:1px solid var(--ln)}
+#m table.rpd .gs{border-left:4px solid var(--ln)}
+#m table.rpd td{vertical-align:middle}
 </style></head><body>
 <div id="done" role="alertdialog" aria-modal="true" aria-labelledby="doneh" hidden><div><h2 id="doneh"></h2><p id="donet"></p><button class="btn p" id="doneb">閉じる</button><p class="sub">画面のどこをクリックしても閉じます。</p></div></div>
 <button id="unpick" class="btn p" hidden></button>
@@ -307,12 +310,12 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  const c=(k,t)=>{CP[k]=t;return`<button class="btn" data-a="cp" data-k="${k}">コピー</button>`};
  const dRows=R.dist.map((d,i)=>{CP['de'+i]=String(d.E);const names=l=>l.map(r=>nm1(r.s)).join('\n');
   /* 留学等・氏名・評定保留・氏名は、縦に2つ結合した欄 */
-  CPH['dfi'+i]=hTable([[[d.ry.length,1,2],[names(d.ry),1,2],[d.hold.length,1,2],[names(d.hold),1,2]],[]]);return`<tr><th style="vertical-align:middle">${esc(d.lb)}</th><td>${d.E}<br>${c('de'+i,String(d.E))}</td><td>${d.ry.length}</td><td style="white-space:pre-line">${esc(d.ry.map(r=>nm1(r.s)).join('\n'))}</td><td>${d.hold.length}</td><td style="white-space:pre-line">${esc(d.hold.map(r=>nm1(r.s)).join('\n'))}</td><td>${c('dfi'+i,d.fi)}</td>${d.cnt.map(n=>`<td>${n}</td>`).join('')}<td>${c('dmq'+i,d.cnt.join('\t'))}</td><td>${d.cnt.reduce((a,b)=>a+b,0)}</td><td>${f2(d.avg)}</td></tr>`}).join('');
+  CPH['dfi'+i]=hTable([[[d.ry.length,1,2],[names(d.ry),1,2],[d.hold.length,1,2],[names(d.hold),1,2]],[]]);return`<tr><th style="vertical-align:middle">${esc(d.lb)}</th><td class="gs">${c('de'+i,String(d.E))}</td><td>${d.E}</td><td class="gs">${c('dfi'+i,d.fi)}</td><td>${d.ry.length}</td><td style="white-space:pre-line">${esc(d.ry.map(r=>nm1(r.s)).join('\n'))}</td><td>${d.hold.length}</td><td style="white-space:pre-line">${esc(d.hold.map(r=>nm1(r.s)).join('\n'))}</td><td class="gs">${c('dmq'+i,d.cnt.join('\t'))}</td>${d.cnt.map(n=>`<td>${n}</td>`).join('')}<td class="gs">${d.cnt.reduce((a,b)=>a+b,0)}</td><td>${f2(d.avg)}</td></tr>`}).join('');
  const it=R.items,line=(f)=>it.map(f).join('\n');
  return`<p class="note">学校へ提出する書類に、コピーして貼り付けるための表です。いまの集計範囲：<b>${TERMS[R.term-1][1]}</b>。留学生・長期留学の生徒の設定は、成績表の「状態」で行います。</p>
  <h2>評定分布表（${esc((D.meta||{}).subject||'')}・${tn}）</h2>
- <p class="sub">評定分布表の黄色のセルに、列ごとに貼り付けます。「人数」の行は、次の行（学年の人数）に入ります。J〜Lの計算の列は上書きしないよう、「留学等〜保留」と「評定1〜5」は別々にコピーしてください（合計と平均値はコピーされません）。</p>
- <div class="tw"><table class="ref"><thead><tr><th>行</th><th>学年の人数</th><th>留学等</th><th>氏名</th><th>評定保留</th><th>氏名</th><th>留学等〜保留</th><th>評定1</th><th>評定2</th><th>評定3</th><th>評定4</th><th>評定5</th><th>評定1〜5</th><th>合計</th><th>評定平均値</th></tr></thead><tbody>${dRows||'<tr><td colspan="15">データがありません</td></tr>'}</tbody></table></div>
+ <p class="sub">評定分布表の黄色のセルに、列ごとに貼り付けます。「人数」の行は、次の行（学年の人数）に入ります。各まとまりの左端の「コピー」で、そのまとまりだけをコピーします。J〜Lの計算の列は上書きしないよう、別々に貼り付けてください（合計と平均値はコピーされません）。</p>
+ <div class="tw"><table class="ref rpd"><thead><tr><th>行</th><th class="gs">コピー</th><th>学年の人数</th><th class="gs">コピー</th><th>留学等</th><th>氏名</th><th>評定保留</th><th>氏名</th><th class="gs">コピー</th><th>評定1</th><th>評定2</th><th>評定3</th><th>評定4</th><th>評定5</th><th class="gs">合計</th><th>評定平均値</th></tr></thead><tbody>${dRows||'<tr><td colspan="16">データがありません</td></tr>'}</tbody></table></div>
  <p class="sub">学年の人数は、転出・退学・留学生を除いた在籍者です。評定内訳は、長期留学と評定保留の生徒を除いた人数です。留学生は、人数にも留学等の欄にも入りません。</p>
  <h2>不振者報告書（教科・${R.term}学期）</h2>
  <p class="sub">全科目をまとめた一覧です。上の「区分」「組」で選んだ生徒だけを表示します（５段階評定が「1」の生徒と、欠課時数が基準を超えた生徒）。「例」の行の下の、No.1の行から貼り付けます。事由は、2つのセルを結合した形でコピーされます。備考は、書き換えられます。</p>
@@ -322,7 +325,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 zd（講座・提出前の確認・年度の切り替え）';
+const VER='2026-12-28 ze（評定分布表の縦の仕切りとコピーボタンの位置）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
