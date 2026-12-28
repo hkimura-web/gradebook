@@ -153,7 +153,8 @@ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(ALL));
 const snapSet=o=>{try{localStorage.removeItem(PREV);localStorage.setItem(PREV,JSON.stringify(o))}catch(e){}};
 const snap=()=>snapSet({k:ALL.cur,d:D});
 const snapAll=()=>snapSet({all:ALL,sha:ghRaw().sha||''});
-let tm;const msg=t=>{$('#msg').className=/ロック中/.test(t)?'lockwarn':'';$('#msg').textContent=t;clearTimeout(tm);if(!/ロック中/.test(t))tm=setTimeout(()=>$('#msg').textContent='',9000)};
+let tm;const isWarn=t=>!/^(コピーしました|科目「|過去の版に戻しました|GitHubから読み込みました|GitHubに保存しました|取り込みました|GitHubに接続できました|.*削除しました（)/.test(t)&&/ません|エラー|未入力|ください|違い|空です|必要です|ロック中|失敗/.test(t);
+const msg=t=>{$('#msg').className=isWarn(t)?'lockwarn':'';$('#msg').textContent=t;clearTimeout(tm);if(!isWarn(t))tm=setTimeout(()=>$('#msg').textContent='',9000)};
 
 /* ---- 計算 ---- */
 const num=v=>/^\s*-?\d+(\.\d+)?\s*$/.test(String(v??''));
@@ -313,7 +314,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 r（行の強調を淡い黄色に）';
+const VER='2026-12-28 s（注意の表示を中央に赤字で）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
