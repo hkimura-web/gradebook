@@ -322,7 +322,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 z（欠課超過による評定1を区別して表示）';
+const VER='2026-12-28 za（点数の一括入力）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -402,7 +402,7 @@ function impSheet(){const nt=($('#tsn')||{}).value||'',ss=($('#tss')||{}).value|
  msg(`取り込みました: 生徒 ${add+upd}人（新しく ${add}人）。列は、左から順に ${D.tests.slice(0,nT).map((t,k)=>D.tests[mp[k]].name).join('、')} に入れました。違っていたら「読み込み前に戻す」を押してください。${skl?'（ロック中の学期の課題は、取り込みませんでした）':''}`)}
 const bkSum=()=>Object.values(ALL.books).map(b=>`${(b.meta||{}).subject||''} ${(b.studs||[]).length}人`).join('・');
 const noRoster=()=>{if(D.studs.length)return false;msg(`この科目（${(D.meta||{}).subject||''}）には、名簿（生徒）がありません。先に名簿を入れるか、バックアップ・GitHubから読み込んでください。`);return true};
-const GROUPS=[['見る','📋',[['g','成績表'],['u','素点表'],['k','欠課時数'],['m','集計']]],['取り込み・出力','🔄',[['b','取り込み・ブレンド出力'],['q','小テスト'],['p','報告書'],['x','共有用の出力']]],['設定','⚙️',[['t','課題と基準'],['s','評価ルール'],['r','欠課早見表']]],['管理','🛠️',[['c','点検'],['y','GitHub同期'],['d','バックアップ・CSV']]],['使い方','📖',[['h','使用マニュアル'],['l','学期末チェックリスト']]]];
+const GROUPS=[['見る','📋',[['g','成績表'],['u','素点表'],['k','欠課時数'],['m','集計']]],['取り込み・出力','🔄',[['b','取り込み・ブレンド出力'],['n','点数の一括入力'],['q','小テスト'],['p','報告書'],['x','共有用の出力']]],['設定','⚙️',[['t','課題と基準'],['s','評価ルール'],['r','欠課早見表']]],['管理','🛠️',[['c','点検'],['y','GitHub同期'],['d','バックアップ・CSV']]],['使い方','📖',[['h','使用マニュアル'],['l','学期末チェックリスト']]]];
 const gOf=v=>GROUPS.findIndex(g=>g[2].some(t=>t[0]===v));
 function vD(){return`<p class="note">データの保存・読み込みをまとめた画面です。ふだんの保存は「GitHub同期」で行います。ここは、ファイルとして残したいときや、PCを移すときに使います。</p>
  <div class="grid"><div class="card"><b>バックアップ（全科目まとめて）</b><p class="sub" style="margin:4px 0">現代の国語・言語文化など、すべての科目のデータを、1つのファイル（JSON）で保存・復元します。</p><div class="bar" style="margin:6px 0"><button class="btn p" data-a="expJ">バックアップを保存</button><button class="btn" data-a="imp">バックアップ・点数CSVを読み込む</button></div><p class="sub" style="margin:0">読み込むと、このブラウザのデータは、置き換わります。</p></div>
@@ -674,6 +674,44 @@ $('#flx').onclick=()=>{FL.t='';flDraw()};
  bar.addEventListener('pointermove',e=>{if(!g)return;FL.x=e.clientX-g.dx;FL.y=e.clientY-g.dy;flPlace()});
  ['pointerup','pointercancel'].forEach(n=>bar.addEventListener(n,()=>g=null));
  window.addEventListener('resize',()=>{if(!flEl().hidden)flPlace()})}
+/* ---- 点数の一括入力（選んだ課題の点数だけを書き換える） ---- */
+const NB={t:'',text:'',plan:null,key:''};
+const nbTask=()=>D.tests.find(t=>t.id===NB.t&&!t.comp);
+const nbStuds=()=>D.studs.filter(s=>!s.st).sort((a,b)=>String(a.cls).localeCompare(String(b.cls),'ja',{numeric:true})||Number(noOf(a))-Number(noOf(b)));
+function vN(){if(NB.key!==ALL.cur){Object.assign(NB,{t:'',text:'',plan:null,key:ALL.cur})}const T=D.tests.filter(t=>!t.comp),t=nbTask(),p=NB.plan;
+ return`<h2>点数の一括入力（${esc((D.meta||{}).subject||'')}）</h2><p class="note">選んだ課題の点数だけを書き換えます。名簿やほかの課題は変わりません。新しいテストは、先に「設定」→「課題と基準」で追加してください。</p>
+ <div class="card"><label>① 課題<select id="nbt"><option value="">選んでください</option>${T.map(x=>`<option value="${x.id}"${x.id===NB.t?' selected':''}>${x.term===3?'3学期':x.term+'学期'}　${esc(x.name)}（${x.max}点）</option>`).join('')}</select></label>
+ <p><b>② 点数を入れる</b>：スプレッドシートの「組・番号・点数」の列（氏名があってもよい）を、見出しの行ごとコピーして貼り付けます。</p><textarea id="nbx" class="cpbox" rows="8" style="width:100%" placeholder="組　番号　氏名　点数">${esc(NB.text)}</textarea>
+ <div class="bar"><button class="btn p" data-nb="check">③ 内容を確認する</button><button class="btn" data-nb="tpl">入力用の空のCSVを保存</button><label class="btn">CSVを読み込む<input type="file" id="nbf" accept=".csv,.tsv,.txt" hidden></label></div></div>
+ ${p?`<div class="card"><p><b>点数が入る生徒: ${p.ok.length}人</b>${p.over?`（うち ${p.over}人は今の点数を書き換えます）`:''}　点数がない生徒: ${p.none.length}人（変更しません）</p>${p.bad.length?`<p class="err">次の${p.bad.length}行は入りません。<br>${p.bad.map(esc).join('<br>')}</p>`:''}${p.ok.length?`<button class="btn p" data-nb="apply">④ この内容を反映する</button><div class="tw"><table class="ref"><thead><tr><th>組</th><th>番号</th><th>氏名</th><th>今の点</th><th>新しい点</th></tr></thead><tbody>${p.ok.map(({s,v})=>`<tr><td>${esc(s.cls)}</td><td>${noOf(s)}</td><td>${esc(s.name)}</td><td>${esc(s.sc[NB.t]??'')}</td><td><b>${v}</b></td></tr>`).join('')}</tbody></table></div>`:''}</div>`:''}`}
+function nbCheck(){const t=nbTask();if(!t)return msg('① の課題を選んでください。');
+ const R0=parseCSV(NB.text,NB.text.includes('\t')?'\t':',').map(r=>r.map(x=>x.normalize('NFKC').trim())).filter(r=>r.some(x=>x));if(!R0.length)return msg('点数が空です。貼り付けてください。');
+ const hi=R0.findIndex(r=>r.some(x=>/^(組|ID|5桁番号|氏名|名前)$/.test(x))),H=hi>=0?R0[hi]:null,rows=R0.slice(hi+1),ix=re=>H.findIndex(x=>re.test(x));let c,n,id,nm,v;
+ if(H){c=ix(/^組$/);n=ix(/^(番号|番|出席番号)$/);id=ix(/^(ID|5桁番号)$/);nm=ix(/^(氏名|名前|生徒名)$/);
+  v=ix(new RegExp('^'+t.name.normalize('NFKC').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$'));if(v<0)v=ix(/^(点|点数|得点|素点)$/);
+  if(v<0){const rest=H.map((_,i)=>i).filter(i=>H[i]&&![c,n,id,nm].includes(i));if(rest.length!==1)return msg('点数の列が分かりません。見出しを「点数」にしてください。');v=rest[0]}}
+ else{const w=Math.max(...rows.map(r=>r.length));[c,n,id,nm,v]=w===3?[0,1,-1,-1,2]:w===4?[0,1,-1,2,3]:[-1,-1,-1,-1,-1];if(v<0)return msg('見出しの行がありません。「組・番号・点数」の見出しを付けて貼り付けてください。')}
+ if(!(id>=0||(c>=0&&n>=0)||nm>=0))return msg('生徒を特定できる列がありません。「組」「番号」が必要です。');
+ const p={ok:[],bad:[],none:[],over:0},used=new Set(),all_=nbStuds();
+ rows.forEach(r=>{const val=r[v]||'';if(!val)return;const cls=c>=0?String(parseInt(r[c],10)):'';
+  let L=id>=0&&r[id]?all_.filter(s=>s.id===r[id]):c>=0&&n>=0?all_.filter(s=>String(s.cls)===cls&&Number(noOf(s))===parseInt(r[n],10)):all_.filter(s=>nmz(s.name)===nmz(r[nm]));
+  const line=r.filter(x=>x).join(' ');
+  if(L.length!==1)return p.bad.push(line+' … 名簿で1人に決まりません');const s=L[0];
+  if(nm>=0&&r[nm]&&nmz(s.name.normalize('NFKC'))!==nmz(r[nm]))return p.bad.push(line+' … 氏名が名簿（'+s.name+'）と違います');
+  if(!/^\d+(\.\d+)?$/.test(val)&&!/^[ABC]$/.test(val))return p.bad.push(line+' … 点数が数字ではありません');
+  if(+val>t.max)return p.bad.push(line+' … 満点（'+t.max+'点）を超えています');
+  if(used.has(s))return p.bad.push(line+' … 同じ生徒が2回あります');used.add(s);
+  const old=s.sc[t.id]??'';if(old!==''&&old!==val)p.over++;p.ok.push({s,v:val})});
+ p.none=all_.filter(s=>!used.has(s));NB.plan=p;R()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nb]');if(!b)return;const k=b.dataset.nb,t=nbTask();
+ if(k==='check'){NB.text=$('#nbx').value;nbCheck()}
+ else if(k==='tpl'){if(!t)return msg('① の課題を選んでください。');dl('点数入力_'+t.name+'.csv',toCSV([['組','番号','氏名','点数'],...nbStuds().map(s=>[s.cls,Number(noOf(s)),s.name,''])]))}
+ else if(k==='apply'&&t&&NB.plan){if(lkd(t.term))return lkMsg(t.term);snap();const n=NB.plan.ok.length;NB.plan.ok.forEach(({s,v})=>s.sc[t.id]=v);NB.plan=null;NB.text='';persist();R();msg('取り込みました：'+t.name+' '+n+'人分。')}});
+document.addEventListener('input',e=>{if(e.target.id==='nbx'){NB.text=e.target.value;if(NB.plan){NB.plan=null}}});
+document.addEventListener('change',e=>{const x=e.target;if(x.id==='nbt'){NB.t=x.value;NB.plan=null;R()}
+ else if(x.id==='nbf'&&x.files[0]){const f=x.files[0],r=new FileReader();r.onload=()=>{let s=new TextDecoder('utf-8').decode(r.result);if(s.includes('\ufffd'))s=new TextDecoder('shift_jis').decode(r.result);NB.text=s.replace(/^\ufeff/,'');NB.plan=null;if(nbTask())nbCheck();else{R();msg('① の課題を選んでから「内容を確認する」を押してください。')}};r.readAsArrayBuffer(f)}});
+V.n=vN;
+HELP.push({c:'取り込み',t:'手でつけた点数をまとめて入れる（スプレッドシート・CSV）',k:'漢字テスト 冬休み 一括 貼り付け 楽器 学期 csv 点数',v:'n',s:['「設定」→「課題と基準」で課題（名前・観点・満点・学期）を追加する','「取り込み・出力」→「点数の一括入力」を開き、課題を選ぶ','スプレッドシートの「組・番号・点数」を見出しごとコピーして貼り付ける','「内容を確認する」を押し、人数と入らない行を確認する','「この内容を反映する」を押して保存する']});
 Object.keys(V).forEach(k=>{if(k!=='h'&&k!=='l'){const f=V[k];V[k]=()=>qh(k)+f()}});
 function R(){recomp();KC();D.kkPer=D.kkPer||2;D.meta=D.meta||{year:'2026',grade:'高校1年',subject:'現代の国語'};const mt=D.meta;$('#ttl').textContent=[mt.grade,mt.subject].filter(Boolean).join(' ');$('#yg').textContent=mt.year?mt.year+'年度':'';document.title=(mt.subject?mt.subject+'｜':'')+'観点別評価算出システム';const w=$('#m'),tw=w.querySelector('.tw'),p=tw?[tw.scrollLeft,tw.scrollTop]:[0,0];
  $('#term').innerHTML=TERMS.map(([k,l])=>`<option value="${k}"${k==D.term?' selected':''}>${l}</option>`).join('');
