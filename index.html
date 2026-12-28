@@ -322,7 +322,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 zb（マニュアルに一括入力の2つの方法）';
+const VER='2026-12-28 zc（出欠CSVの理由表示・一括入力の完了表示）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -491,13 +491,18 @@ function vR(){const c=KC(),u=c.units,cell=(n,p,d,red)=>`<td${red?' class="rd"':'
  ${[1,2,3,4,5,6,7,8].map(n=>`<tr${n===u?' class="cur"':''}><th>${n}</th><td>${n*13}</td>${cell(n,1,7)}${cell(n,1,5)}${cell(n,1,3)}<td>${n*27}</td>${cell(n,2,7)}${cell(n,2,5)}${cell(n,2,3)}<td>${n*35}</td>${cell(n,3,5,1)}${cell(n,3,3,1)}</tr>`).join('')}</tbody></table></div>
  <ul class="l"><li>表の数字は、1/7、1/5、1/3を超えた欠課時数を表しています。</li><li>一般の生徒は、欠課時数が学年の1/5を超えると、単位修得の認定がなされません。</li><li>1/3の欄は、1/3適用の申請が承認された生徒にだけ適用されます。</li><li>年度途中の数値は、欠課時数超過の危険信号を表しています。</li><li>欠課時数が表中の赤字以上の場合は、単位不認定になります。</li><li>1学期・2学期に、欠課時数が年間の1/5（1/3適用者は1/3）を超過した生徒（表中の赤字以上）は、観点別評価は「C」、評定は「1」（5段階）になります。</li></ul>`}
 const rdAll=(x,cb)=>{const fs=[...x.files];if(!fs.length)return;Promise.all(fs.map(f=>f.arrayBuffer().then(b=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(_){return new TextDecoder('shift_jis').decode(b)}}))).then(ts=>cb(ts,fs.map(f=>f.name)));x.value=''};
-function impKs(texts){if(noRoster())return;snap();let hit=0,files=0;const un=[],seen=new Set(),F={tot:'総授業時数',att:'出席',abs:'欠席',late:'遅刻',early:'早退',conv:'換算欠席',mourn:'忌引',susp:'出停',pub:'公欠',study:'留学',kk:'欠課合計'};
- texts.forEach(txt=>{const rows=parseCSV(txt).filter(r=>r.some(x=>x.trim()!==''));if(!rows.length)return;const H=rows[0].map(x=>x.trim()),ix=n=>H.indexOf(n),iC=ix('組'),iN=ix('出席番号'),iM=ix('生徒名');
-  if(iC<0||iN<0||ix('欠課合計')<0){un.push('（形式が違うファイル）');return}files++;
+function impKs(texts,names=[]){if(noRoster())return;snap();let hit=0,files=0;const bad=[];const un=[],seen=new Set(),F={tot:'総授業時数',att:'出席',abs:'欠席',late:'遅刻',early:'早退',conv:'換算欠席',mourn:'忌引',susp:'出停',pub:'公欠',study:'留学',kk:'欠課合計'};
+ texts.forEach((txt,fi)=>{const nm=names[fi]||'ファイル';if(txt.startsWith('PK')){bad.push(`「${nm}」はExcelのファイルです。ブレンドから出したCSVを選んでください。`);return}
+  let rows=parseCSV(txt).filter(r=>r.some(x=>x.trim()!==''));if(rows.length&&rows[0].length===1&&rows[0][0].includes('\t'))rows=rows.map(r=>r.join(',').split('\t'));
+  const hi=rows.findIndex((r,i)=>i<10&&['組','出席番号','欠課合計'].every(n=>r.some(x=>x.trim()===n)));
+  if(hi<0){bad.push(`「${nm}」は出欠内訳の形式ではありません。必要な列は「組」「出席番号」「欠課合計」です。このファイルの1行目: ${(rows[0]||[]).join('、').slice(0,60)||'（空）'}`);return}
+  rows=rows.slice(hi);const H=rows[0].map(x=>x.trim()),ix=n=>H.indexOf(n),iC=ix('組'),iN=ix('出席番号'),iM=ix('生徒名');
+  files++;
   rows.slice(1).forEach(r=>{const s=findS(r[iC],r[iN],iM>=0?r[iM]:'');if(!s){un.push((r[iM]||'').trim()||r[iC]+'-'+r[iN]);return}
    s.ab=Object.fromEntries(Object.entries(F).map(([k,n])=>[k,ix(n)>=0&&num(r[ix(n)])?+r[ix(n)]:0]));seen.add(s);hit++})});
- const miss=D.studs.filter(s=>!seen.has(s)&&!s.st);D.kkPer=D.term;persist();R();
- impDone(hit,`出欠CSV: ${files}ファイル・${hit}人に反映。名簿と一致しない行 ${un.length}件${un.length?'（'+un.slice(0,4).join('、')+'）':''}。出欠データがない生徒 ${miss.length}人。データの時点は「${KPN[D.kkPer-1]}」にしました（違う場合は欠課時数のタブで変更）。`)}
+ const miss=D.studs.filter(s=>!seen.has(s)&&!s.st);if(hit)D.kkPer=D.term;persist();R();
+ if(!hit&&bad.length)return impDone(0,bad.join(' '));
+ impDone(hit,(bad.length?bad.join(' ')+' ':'')+`出欠CSV: ${files}ファイル・${hit}人に反映。名簿と一致しない行 ${un.length}件${un.length?'（'+un.slice(0,4).join('、')+'）':''}。出欠データがない生徒 ${miss.length}人。データの時点は「${KPN[D.kkPer-1]}」にしました（違う場合は欠課時数のタブで変更）。`)}
 function vG(){const rs=all(),L0=rs.filter(r=>inF(r.s)),T=inc(),H=D.hide||{},K=D.cfg.kan;
  if(!D.studs.length)return'<p class="note">生徒データがありません。「取り込み・書き出し」のタブの「はじめに」で、名簿と点数を入れてください。</p>';
  const act=L0.filter(r=>!r.s.st),dist=[5,4,3,2,1].map(g=>[g,act.filter(r=>r.c.g===g).length]),nOut=L0.filter(r=>r.s.st==='転出'||r.s.st==='退学').length,nRy=L0.filter(r=>r.s.st==='長期留学').length,nIn=L0.filter(r=>r.s.st==='留学生').length;
@@ -706,7 +711,7 @@ function nbCheck(){const t=nbTask();if(!t)return msg('① の課題を選んで�
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nb]');if(!b)return;const k=b.dataset.nb,t=nbTask();
  if(k==='check'){NB.text=$('#nbx').value;nbCheck()}
  else if(k==='tpl'){if(!t)return msg('① の課題を選んでください。');dl('点数入力_'+t.name+'.csv',toCSV([['組','番号','氏名','点数'],...nbStuds().map(s=>[s.cls,Number(noOf(s)),s.name,''])]))}
- else if(k==='apply'&&t&&NB.plan){if(lkd(t.term))return lkMsg(t.term);snap();const n=NB.plan.ok.length;NB.plan.ok.forEach(({s,v})=>s.sc[t.id]=v);NB.plan=null;NB.text='';persist();R();msg('取り込みました：'+t.name+' '+n+'人分。')}});
+ else if(k==='apply'&&t&&NB.plan){if(lkd(t.term))return lkMsg(t.term);snap();const n=NB.plan.ok.length;NB.plan.ok.forEach(({s,v})=>s.sc[t.id]=v);NB.plan=null;NB.text='';persist();R();impDone(n,t.name+'の点数を、'+n+'人分取り込みました。')}});
 document.addEventListener('input',e=>{if(e.target.id==='nbx'){NB.text=e.target.value;if(NB.plan){NB.plan=null}}});
 document.addEventListener('change',e=>{const x=e.target;if(x.id==='nbt'){NB.t=x.value;NB.plan=null;R()}
  else if(x.id==='nbf'&&x.files[0]){const f=x.files[0],r=new FileReader();r.onload=()=>{let s=new TextDecoder('utf-8').decode(r.result);if(s.includes('\ufffd'))s=new TextDecoder('shift_jis').decode(r.result);NB.text=s.replace(/^\ufeff/,'');NB.plan=null;if(nbTask())nbCheck();else{R();msg('① の課題を選んでから「内容を確認する」を押してください。')}};r.readAsArrayBuffer(f)}});
