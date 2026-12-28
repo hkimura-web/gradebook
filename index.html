@@ -105,9 +105,8 @@ th,td,td.n,th.fx,tr.gh th.fx{text-align:center}.sc{text-align:center}td.cm,td.pc
 .brand button{display:flex;align-items:center;gap:12px}.brand img{flex:none;border-radius:8px;box-shadow:0 0 0 2px rgba(255,255,255,.75)}
 #msg.lockwarn:not(:empty){position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:90;width:max-content;max-width:calc(100% - 24px);background:var(--pn);color:var(--C);border:3px solid var(--C);border-radius:10px;padding:10px 20px;font-size:20px;line-height:1.5;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 @media screen{
-#m tbody tr:hover>td,#m tbody tr.pick>td{background-image:linear-gradient(rgba(255,196,0,.38),rgba(255,196,0,.38))!important;box-shadow:inset 0 3px 0 var(--ac),inset 0 -3px 0 var(--ac);font-weight:700}
-#m tbody tr:hover>td:first-child,#m tbody tr.pick>td:first-child{box-shadow:inset 6px 0 0 var(--ac),inset 0 3px 0 var(--ac),inset 0 -3px 0 var(--ac)}
-#m tbody tr:hover>td input,#m tbody tr.pick>td input{background-color:#fff3bf;color:#111;font-weight:700}
+#m tbody tr:hover>td,#m tbody tr.pick>td{background-image:linear-gradient(rgba(255,214,0,.16),rgba(255,214,0,.16))!important}
+#m tbody tr:hover>td input,#m tbody tr.pick>td input{background-color:#fffbe3;color:#111}
 }
 </style></head><body>
 <div id="done" role="alertdialog" aria-modal="true" aria-labelledby="doneh" hidden><div><h2 id="doneh"></h2><p id="donet"></p><button class="btn p" id="doneb">閉じる</button><p class="sub">画面のどこをクリックしても閉じます。</p></div></div>
@@ -314,7 +313,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-28 q（見ている生徒の行を強調）';
+const VER='2026-12-28 r（行の強調を淡い黄色に）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
