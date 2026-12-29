@@ -335,7 +335,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-29 g（根拠メモのまとめを白い枠に）';
+const VER='2026-12-29 i（課題を削除する前に確認）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -557,12 +557,12 @@ const memoAll=()=>`<details class="memoall"><summary>根拠メモをまとめて
 function memoSel(tr){if(D.view!=='t'||!tr||!tr.dataset.tid)return;MEMO=tr.dataset.tid;$('#memop').innerHTML=memoBody();document.querySelectorAll('tr[data-tid]').forEach(x=>x.classList.toggle('memosel',x===tr))}
 ['click','focusin'].forEach(n=>document.addEventListener(n,e=>{if(e.target.closest&&!e.target.closest('button'))memoSel(e.target.closest('#m tr[data-tid]'))}));
 document.addEventListener('input',e=>{const id=e.target.dataset&&e.target.dataset.memo;if(!id)return;const t=D.tests.find(x=>x.id===id);if(!t||lkd(t.term))return;t.note=e.target.value;
- const tr=document.querySelector(`tr[data-tid="${id}"]`);if(tr){tr.querySelector('.memo').value=t.note;tr.querySelector('.mm').textContent=t.note.trim()?'📝':''}});
+ const tr=document.querySelector(`tr[data-tid="${id}"]`);if(tr)tr.querySelector('.mm').textContent=t.note.trim()?'✏️':''});
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.memo)persist()});
 const noMax=()=>D.tests.filter(t=>!(t.max>0));
 const noMaxNote=()=>noMax().length?`<p class="err">満点が未入力の課題があります（計算に入りません）：${noMax().map(t=>esc(t.name)).join('、')}</p>`:'';
 function vT(){return`${noMaxNote()}<p class="note">A線・B線は「満点に対する％」です。課題ごとに点数分布と人数を見ながら調整し、決めた理由を根拠メモに残せます。</p>
- <div class="tw"><table><thead><tr><th>課題名</th><th>観点</th><th>満点</th><th>学期</th><th>A線%</th><th>B線%</th><th>GLEのA線%</th><th>GLEのB線%</th><th>境界の点数</th><th>入力数</th><th>A / B / C</th><th>平均%（SD）</th><th>分布(0〜100%)</th><th>根拠メモ</th><th></th></tr></thead><tbody>
+ <div class="tw"><table><thead><tr><th>課題名</th><th>観点</th><th>満点</th><th>学期</th><th>A線%</th><th>B線%</th><th>GLEのA線%</th><th>GLEのB線%</th><th>境界の点数</th><th>入力数</th><th>A / B / C</th><th>平均%（SD）</th><th>分布(0〜100%)</th><th>メモ</th><th></th></tr></thead><tbody>
  ${D.tests.map((t,i)=>{const s=stat(t),f=(n,a)=>`data-ti="${i}" data-f="${n}" ${a||''}`;
  return`<tr data-tid="${t.id}"${t.id===MEMO?' class="memosel"':''}><td><input class="nm" style="width:11em" ${f('name')} value="${esc(t.name)}"></td>
  <td>${sel(D.cfg.kan.map((k,j)=>[j+1,(j+1)+' '+k.n.slice(0,5)]),t.k,f('k','data-n=1')).replace('<select','<select class="kan kan'+t.k+'"')}</td>
@@ -573,7 +573,7 @@ function vT(){return`${noMaxNote()}<p class="note">A線・B線は「満点に対
  <td>${t.max>0?`A≧${+(t.a*t.max/100).toFixed(2)} / B≧${+(t.b*t.max/100).toFixed(2)}`:'<span class="err">満点を入力</span>'}</td><td class="n">${s.n}</td>
  <td><b class="L A">${s.cnt.A}</b><b class="L B">${s.cnt.B}</b><b class="L C">${s.cnt.C}</b></td>
  <td class="n">${s.n?s.m.toFixed(0)+'（'+s.sd.toFixed(0)+'）':'–'}</td><td class="hist">${s.hist}</td>
- <td style="white-space:nowrap"><span class="mm">${(t.note||'').trim()?'📝':''}</span><input class="memo" readonly value="${esc(t.note)}" placeholder="押すと下で書けます"></td>
+ <td><span class="mm" title="根拠メモあり（行を押すと下に出ます）">${(t.note||'').trim()?'✏️':''}</span></td>
  <td><button class="btn" data-a="delT" data-i="${i}">削除</button></td></tr>`}).join('')}</tbody></table></div>
  <p class="bar"><button class="btn" data-a="addT">課題を追加</button></p>
  <div id="memop" class="card">${memoBody()}</div>${memoAll()}`}
@@ -878,7 +878,7 @@ Object.assign(A,{
  expJ:()=>dl('バックアップ_'+ymd()+'.json',JSON.stringify(ALL))});
 Object.assign(A,A2,{impSd:()=>$('#fs').click(),clrSd:()=>{const t=+(D.clrT||0);if(!t)return msg('消す学期を選んでください。');if(lkd(t))return lkMsg(t);if(Date.now()-(LKARM['c'+t]||0)>8000){LKARM['c'+t]=Date.now();return msg(`${t}学期の素点と欠席の記録を、全員分消します。よければ、8秒以内にもう一度押してください。`)}LKARM['c'+t]=0;snap();D.studs.forEach(s=>{if(s.sd)delete s.sd[t];if(s.fa)delete s.fa[t]});persist();R();msg(`${t}学期の素点と欠席の記録を消しました。`)},impSheet,impRoster:()=>$('#fr').click(),ghSave,ghLoad,ghChk:async()=>{ghSync();const c=ghc();if(!ghOK(c))return msg('未入力の項目があります: '+ghMiss(c).join('、')+'。');msg('確認しています…');await ghStatus();msg({ok:'GitHubに接続できました。データは、GitHubと同じです。',dirty:'GitHubに接続できました。'+(SYN.note||'このPCに、未保存の変更があります。'),new:'GitHubに接続できました。'+(SYN.note||''),err:SYN.note||'接続できませんでした。',none:'未設定です。'}[SYN.s]||'確認しました。')},cp:cp,impBl:()=>$('#fb').click(),expB:expB,impK:()=>$('#fk').click(),tgl:e=>{D.hide=D.hide||{};D.hide[e.dataset.k]=!D.hide[e.dataset.k];persist();R()},
  pre:e=>{const P={all:[],gc:['id','tt1','tt2','tt3','kan','tot','rk','st'],kg:['id','tt1','tt2','tt3','tot','rk','cm','st'],res:['id','tt1','tt2','tt3','sd','kan','tot','rk','cm','st']};D.hide=Object.fromEntries(P[e.dataset.k].map(k=>[k,true]));persist();R()}});
-document.addEventListener('click',e=>{if(e.target.closest('#syn')){if(SYN.s==='dirty'&&ghOK(ghc())){$('#askt').textContent=ghHeld()?'過去の版に戻した内容を、GitHubに保存します。':'このPCの変更を、GitHubに保存します。';$('#ask').hidden=false}else{D.view='y';persist();R()}return}const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b);const g=e.target.closest('[data-g]');if(g){const i=+g.dataset.g;D.view=(D.gv&&D.gv[i])||GROUPS[i][2][0][0];persist();R();return}const v=e.target.closest('[data-v]');if(v){D.view=v.dataset.v;const gi=gOf(D.view);if(gi>=0){D.gv=D.gv||{};D.gv[gi]=D.view}persist();R()}});
+document.addEventListener('click',e=>{if(e.target.closest('#syn')){if(SYN.s==='dirty'&&ghOK(ghc())){askSet('同期しますか？','同期する',null);$('#askt').textContent=ghHeld()?'過去の版に戻した内容を、GitHubに保存します。':'このPCの変更を、GitHubに保存します。';$('#ask').hidden=false}else{D.view='y';persist();R()}return}const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b);const g=e.target.closest('[data-g]');if(g){const i=+g.dataset.g;D.view=(D.gv&&D.gv[i])||GROUPS[i][2][0][0];persist();R();return}const v=e.target.closest('[data-v]');if(v){D.view=v.dataset.v;const gi=gOf(D.view);if(gi>=0){D.gv=D.gv||{};D.gv[gi]=D.view}persist();R()}});
 document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
  const blk=(()=>{const tf=id=>D.tests.find(z=>z.id===id);let t;
   if(d.s!=null&&d.t){t=tf(d.t);if(t&&lkd(t.term))return t.term}
@@ -960,7 +960,10 @@ if(typeof location!=='undefined'){setInterval(()=>{const n=+(ghc().auto||5);if(n
 function impDone(n,text){$('#msg').textContent='';$('#done').className=n?'':'ng';$('#doneh').textContent=n?'取り込めました':'取り込めませんでした';$('#donet').textContent=text;$('#done').hidden=false;const b=$('#doneb');if(b&&b.focus)b.focus()}
 $('#done').onclick=e=>{if(e&&e.stopPropagation)e.stopPropagation();$('#done').hidden=true};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#done').hidden=true});
-$('#asky').onclick=()=>{$('#ask').hidden=true;quickSave()};
+/* 確認の窓は、保存と課題の削除で共用する */
+let askYes=null;
+const askSet=(h,y,fn)=>{$('#askh').textContent=h;$('#asky').textContent=y;askYes=fn};
+$('#asky').onclick=()=>{$('#ask').hidden=true;const f=askYes;askYes=null;if(f)f();else quickSave()};
 $('#askn').onclick=()=>{$('#ask').hidden=true};
 $('#ask').onclick=e=>{if(e&&e.target&&e.target.id==='ask')$('#ask').hidden=true};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ask').hidden=true});
@@ -977,6 +980,11 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||t.clos
 $('#unpick').onclick=clearPick;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ask').hidden&&PICK.size)clearPick()},true);
 new MutationObserver(paintPick).observe($('#m'),{childList:true,subtree:true});
+const delTask=A.delT;
+A.delT=b=>{const tt=D.tests[+b.dataset.i];if(!tt)return;if(lkd(tt.term))return lkMsg(tt.term);
+ const n=D.studs.filter(s=>String(s.sc[tt.id]??'')!=='').length;
+ askSet('本当に削除しますか？','削除する',()=>delTask(b));
+ $('#askt').textContent=`${tt.term}学期「${tt.name}」を削除します。`+(n?`${n}人分の点数が入っています。`:'点数はまだ入っていません。');$('#ask').hidden=false};
 A.kzApply=()=>{const t=$('#kzx').value,R0=parseCSV(t,t.includes('\t')?'\t':',').map(r=>r.map(x=>NF(x).trim())).filter(r=>r.some(x=>x));
  const hi=R0.findIndex(r=>r.includes('講座')),H=R0[hi]||[],z=H.indexOf('講座'),c=H.indexOf('組'),n=H.findIndex(x=>/^(番号|番|出席番号)$/.test(x)),m=H.findIndex(x=>/^(氏名|名前|生徒名)$/.test(x));
  if(hi<0||((c<0||n<0)&&m<0))return msg('見出しが足りません。「講座・組・番号」を付けて貼り付けてください。');
