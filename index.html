@@ -114,6 +114,7 @@ td.cm .pc{color:var(--ink);font-size:13px}tr.out td.cm .pc{color:inherit}td.cm i
 .kk1{display:inline-block;padding:0 6px;border-radius:5px;background:#8a4b12;color:#fff;font-size:12px;font-weight:700;line-height:1.6;white-space:nowrap}td .org{display:block;font-size:11px;font-weight:400;white-space:nowrap}
 input.need{border:2px solid #d9534f}select.kan1{background-color:color-mix(in srgb,#3b82d6 14%,var(--pn))}select.kan2{background-color:color-mix(in srgb,#e0605a 16%,var(--pn))}select.kan3{background-color:color-mix(in srgb,#2fa866 16%,var(--pn))}tr.memosel td:first-child{box-shadow:inset 4px 0 0 var(--ac)}#memop{max-width:52em;margin:8px 0}#memop textarea{display:block;width:100%;margin-top:6px;font:inherit;line-height:1.7;padding:8px}.memoall{max-width:52em;margin:8px 0;background:var(--pn);color:var(--ink);border:1px solid rgba(128,128,128,.3);border-radius:10px;padding:10px 14px}.memoall p{margin:0;padding:10px 0;border-top:1px solid rgba(128,128,128,.25);line-height:1.7}.memoall summary+p{margin-top:8px}.memoall summary{cursor:pointer;font-weight:700}.memoall span{white-space:pre-wrap}
 input.sc.blankw{border:1.5px solid #f0a04b}input.sc.badw{border:2px solid #d9534f}input.sc.word{background:rgba(128,128,128,.18);font-size:11px;padding-left:1px;padding-right:1px}select.why{-webkit-appearance:none;appearance:none;width:16px;height:18px;margin-left:3px;padding:0;border:0!important;border-radius:4px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23808080'/%3E%3C/svg%3E") no-repeat center!important;color:transparent;font-size:12px;vertical-align:middle;cursor:pointer}select.why:hover{background-color:rgba(128,128,128,.18)!important}select.why option{color:var(--ink)}tr.out select.why{display:none}
+td.fx .sp13{display:table;margin:1px auto 0}
 #msg.lockwarn:not(:empty){position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:90;width:max-content;max-width:calc(100% - 24px);background:var(--pn);color:var(--C);border:3px solid var(--C);border-radius:10px;padding:10px 20px;font-size:20px;line-height:1.5;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 @media screen{
 #m tbody tr:hover>td,#m tbody tr.pick>td{background-image:linear-gradient(rgba(255,214,0,.16),rgba(255,214,0,.16))!important}
@@ -338,7 +339,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-29 p（理由の▼を小さく表示）';
+const VER='2026-12-29 q（欠課時数の列を狭く、列ボタンの順番を表に合わせる）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -528,13 +529,13 @@ function vG(){const rs=all(),L0=rs.filter(r=>inF(r.s)),T=inc(),H=D.hide||{},K=D.
  const act=L0.filter(r=>!r.s.st),dist=[5,4,3,2,1].map(g=>[g,act.filter(r=>r.c.g===g).length]),nOut=L0.filter(r=>r.s.st==='転出'||r.s.st==='退学').length,nRy=L0.filter(r=>r.s.st==='長期留学').length,nIn=L0.filter(r=>r.s.st==='留学生').length;
  const ones=act.filter(r=>r.c.g===1),twos=act.filter(r=>r.c.g===2),L=D.warn?act.filter(r=>r.c.g===1||r.c.g===2||((kkSt(r.s)||{}).lvl>0)):L0,kA=act.map(r=>({r,k:kkSt(r.s)})).filter(x=>x.k),k3=kA.filter(x=>x.k.sev===3).map(x=>x.r),k2=kA.filter(x=>x.k.lvl===2&&x.k.sev<3).map(x=>x.r),k1=kA.filter(x=>x.k.lvl===1).map(x=>x.r);
  const vt=T.filter(t=>!H['tt'+t.term]).sort((a,b)=>a.term-b.term);
- let x=0;const fx={};[['cls',FW.cls],['id',FW.id],['nm',FW.nm],['kk',D.studs.some(s=>s.sp)&&!isJHS()?150:104]].forEach(([k,w])=>{if(k==='nm'||!H[k]){fx[k]=[x,w];x+=w}});
+ let x=0;const fx={};[['cls',FW.cls],['id',FW.id],['nm',FW.nm],['kk',96]].forEach(([k,w])=>{if(k==='nm'||!H[k]){fx[k]=[x,w];x+=w}});
  const st=k=>`style="left:${fx[k][0]}px;width:${fx[k][1]}px;min-width:${fx[k][1]}px;max-width:${fx[k][1]}px"`;
  const gp=[['',Object.keys(fx).length]];[1,2,3].forEach(k=>{const n=vt.filter(t=>t.term===k).length;if(n)gp.push([k+'学期の課題',n])});
  if(!H.sd)gp.push(['素点（定期テスト合計）',3]);if(!H.kan)gp.push(['観点別',K.length]);const nr=['tot','g','rk'].filter(k=>!H[k]).length;if(nr)gp.push(['結果',nr]);
  if(!H.cm)gp.push(['備考',1]);if(!H.st)gp.push(['状態',1]);gp.push(['',1]);
  const nm=x=>x.slice(0,8).map(r=>`${r.s.cls}組 ${r.s.name}`).join('、')+(x.length>8?' ほか':'');
- const chipDefs=[['cls','組'],['id','ID'],...[1,2,3].filter(k=>T.some(t=>t.term===k)).map(k=>['tt'+k,k+'学期の課題']),['sd','素点'],['kan','観点別'],['tot','到達度'],['g','評定'],['rk','順位'],['kk','欠課時数'],['cm','備考'],['st','状態']];
+ const chipDefs=[['cls','組'],['id','ID'],['kk','欠課時数'],...[1,2,3].filter(k=>T.some(t=>t.term===k)).map(k=>['tt'+k,k+'学期の課題']),['sd','素点'],['kan','観点別'],['tot','到達度'],['g','評定'],['rk','順位'],['cm','備考'],['st','状態']];
  return`${D.term<3?`<p class="note">いまは${D.term}学期までの積算（学期評定）です。学年末の最終評定は、集計範囲を「学年末」にすると出ます。</p>`:''}
  <div class="distrow hl"><b class="dl">評定分布</b>${(()=>{const n=dist.reduce((a,d)=>a+d[1],0),avg=n?(dist.reduce((a,d)=>a+d[0]*d[1],0)/n).toFixed(2):'–';return`<span class="chip sum">合計<b>${n}人</b></span><span class="chip sum">評定平均<b>${avg}</b></span>`})()}<span class="gap"></span>${[...dist].reverse().map(([g,n])=>`<span class="chip${g===1&&n?' c1':g===2&&n?' c2':''}">評定${g}<b>${n}人</b>${g===1&&act.some(r=>r.c.forced)?`<small>（うち欠課超過 ${act.filter(r=>r.c.forced).length}人）</small>`:''}</span>`).join('')}${act.some(r=>r.hold)?`<span class="chip">評定保留（分布外）<b>${act.filter(r=>r.hold).length}人</b></span>`:''}</div>
  <div class="distrow"><b class="dl">ロック</b>${[1,2,3].map(k=>`<button class="chip tg${lkd(k)?' on':''}" data-a="lk" data-k="${k}">${k}学期 ${lkd(k)?'🔒 ロック中':'未ロック'}</button>`).join('')}<span class="sub">確定した学期をロックすると、点数・基準・素点を変更できなくなります</span></div>
