@@ -113,6 +113,7 @@ td.cm .pc{color:var(--ink);font-size:13px}tr.out td.cm .pc{color:inherit}td.cm i
 #float{position:fixed;right:16px;top:90px;z-index:85;width:320px;max-width:calc(100vw - 16px);background:var(--pn);color:var(--ink);border:2px solid var(--ac);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.3);overflow:hidden}#float[hidden]{display:none}#flbar{display:flex;gap:6px;align-items:center;padding:8px 10px;cursor:move;touch-action:none;user-select:none;border-bottom:1px solid rgba(128,128,128,.35)}#flh{flex:1;font-size:14px}#flbar .btn{padding:2px 8px}#flb{max-height:50vh;overflow:auto;padding:8px 10px}#float.min #flb{display:none}.fls{display:flex;gap:8px;width:100%;text-align:left;background:none;color:inherit;border:0;border-radius:8px;padding:6px;font:inherit;font-size:14px;line-height:1.5;cursor:pointer}.fls b{min-width:1.5em}.fls.now{background:color-mix(in srgb,#3fae6a 18%,transparent);font-weight:700}.fls.ok{opacity:.5}#flb p{font-size:12px;opacity:.7;margin:6px 0}@media print{#float{display:none}}
 .kk1{display:inline-block;padding:0 6px;border-radius:5px;background:#8a4b12;color:#fff;font-size:12px;font-weight:700;line-height:1.6;white-space:nowrap}td .org{display:block;font-size:11px;font-weight:400;white-space:nowrap}
 input.need{border:2px solid #d9534f}select.kan1{background-color:color-mix(in srgb,#3b82d6 14%,var(--pn))}select.kan2{background-color:color-mix(in srgb,#e0605a 16%,var(--pn))}select.kan3{background-color:color-mix(in srgb,#2fa866 16%,var(--pn))}tr.memosel td:first-child{box-shadow:inset 4px 0 0 var(--ac)}#memop{max-width:52em;margin:8px 0}#memop textarea{display:block;width:100%;margin-top:6px;font:inherit;line-height:1.7;padding:8px}.memoall{max-width:52em;margin:8px 0;background:var(--pn);color:var(--ink);border:1px solid rgba(128,128,128,.3);border-radius:10px;padding:10px 14px}.memoall p{margin:0;padding:10px 0;border-top:1px solid rgba(128,128,128,.25);line-height:1.7}.memoall summary+p{margin-top:8px}.memoall summary{cursor:pointer;font-weight:700}.memoall span{white-space:pre-wrap}
+input.sc.blankw{border:1.5px solid #f0a04b}input.sc.badw{border:2px solid #d9534f}input.sc.word{background:rgba(128,128,128,.18);font-size:13px}select.why{width:26px;height:26px;margin-left:4px;padding:0;color:transparent;vertical-align:middle;cursor:pointer}select.why option{color:var(--ink)}tr.out select.why{display:none}
 #msg.lockwarn:not(:empty){position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:90;width:max-content;max-width:calc(100% - 24px);background:var(--pn);color:var(--C);border:3px solid var(--C);border-radius:10px;padding:10px 20px;font-size:20px;line-height:1.5;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 @media screen{
 #m tbody tr:hover>td,#m tbody tr.pick>td{background-image:linear-gradient(rgba(255,214,0,.16),rgba(255,214,0,.16))!important}
@@ -201,7 +202,7 @@ const CM=s=>[1,2,3].filter(k=>k<=D.term&&s.cm&&s.cm[k]).map(k=>`【${k}学期】
 const cmCell=(s,i)=>{const cm=s.cm||{};return`<td class="cm">${[1,2,3].filter(k=>k<D.term&&cm[k]).map(k=>`<div class="pc">${k}学期: ${esc(cm[k])}</div>`).join('')}<input class="memo" list="tpl" data-s="${i}" data-cm="${D.term}" value="${esc(cm[D.term]||'')}" placeholder="${D.term}学期の備考"></td>`};
 function lt(t,v,s){v=String(v??'').trim();if(v==='')return null;
  const u=v.toUpperCase().replace(/[ＡＢＣ]/g,c=>({'Ａ':'A','Ｂ':'B','Ｃ':'C'}[c]));
- if(u==='A'||u==='B'||u==='C')return u;if(!num(v))return'?';if(!(t.max>0))return null;
+ if(u==='A'||u==='B'||u==='C')return u;if(WHY.includes(v))return null;if(!num(v))return'?';if(!(t.max>0))return null;
  const o=s&&t.ov&&t.ov[grp(s)],a=o?o.a:t.a,b=o?o.b:t.b,r=+v*100;return r>=a*t.max-1e-9?'A':r>=b*t.max-1e-9?'B':'C'}
 function fin(K,c){let ws=0,sum=0;K.forEach((k,i)=>{if(k.l){sum+=c.pt[k.l]*c.kan[i].w;ws+=c.kan[i].w}});
  const W=c.renorm?ws:c.kan.reduce((a,k)=>a+k.w,0);const tot=W&&ws?sum/W/c.pt.A*100:null;
@@ -337,7 +338,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-29 n（前の学期の備考をほんの少し大きく）';
+const VER='2026-12-29 o（空欄の理由をプルダウンで選べるように）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -547,7 +548,7 @@ function vG(){const rs=all(),L0=rs.filter(r=>inF(r.s)),T=inc(),H=D.hide||{},K=D.
  <tr class="h2">${fx.cls?`<th class="fx" ${st('cls')}>組</th>`:''}${fx.id?`<th class="fx" ${st('id')}>ID</th>`:''}<th class="fx" ${st('nm')}>名前</th>${fx.kk?`<th class="fx" ${st('kk')}>欠課時数<small>/アウト上限</small></th>`:''}${vt.map(t=>`<th title="${esc(t.name)}">${lkd(t.term)?'🔒 ':''}${esc(t.name)}<small>観点${t.k}・${t.max}点${t.comp?'・合成':''}</small></th>`).join('')}${H.sd?'':[1,2,3].map(k=>`<th style="text-align:center">素点<small>${k}学期${lkd(k)?' 🔒':''}</small></th>`).join('')}${H.kan?'':K.map((k,i)=>`<th title="${esc(k.n)}">観点${i+1}<small>${esc(k.n.slice(0,6))}</small></th>`).join('')}${H.tot?'':'<th>到達度</th>'}${H.g?'':'<th>評定</th>'}${H.rk?'':'<th>順位</th>'}${H.cm?'':`<th>備考（${D.term}学期）</th>`}${H.st?'':'<th>状態</th>'}<th></th></tr></thead><tbody>
  ${L.map(r=>{const s=r.s,c=r.c,cl=s.st?'out':c.g===1?'r1':c.g===2?'r2':'',gc=s.st?'':c.g===1?' gr1':c.g===2?' gr2':'';
  return`<tr${cl?` class="${cl}"`:''}>${fx.cls?`<td class="fx" ${st('cls')}><input data-s="${r.i}" data-f="cls" value="${esc(s.cls)}"></td>`:''}${fx.id?`<td class="fx" ${st('id')}><input data-s="${r.i}" data-f="id" value="${esc(s.id)}"></td>`:''}<td class="fx" ${st('nm')}><input data-s="${r.i}" data-f="name" value="${esc(s.name)}"></td>${fx.kk?kkCell(s).replace('<td class="n',`<td ${st('kk')} class="fx n`):''}
- ${vt.map(t=>`<td><input class="sc" data-s="${r.i}" data-t="${t.id}"${t.comp?' readonly title="小テストタブで自動計算"':lkd(t.term)?' readonly title="ロック中"':''} value="${esc(s.sc[t.id])}">${bd(lt(t,s.sc[t.id],s))}</td>`).join('')}
+ ${vt.map(t=>scCell(s,t,r.i)).join('')}
  ${H.sd?'':[1,2,3].map(k=>sdCell(s,k)).join('')}${H.kan?'':c.K.map(k=>`<td>${k.l?bd(k.l)+' <small>'+(k.p==null?'':Math.round(k.p)+'%')+'</small>':'–'}</td>`).join('')}
  ${H.tot?'':`<td class="n">${c.tot==null?'–':c.tot.toFixed(1)}</td>`}${H.g?'':`<td class="g${gc}">${r.hold?'保留':c.g??'–'}${c.forced?` <span class="kk1" title="欠課時数が年間の基準に達したため、観点別C・評定1">欠課</span><small class="org">点数では${c.org??'–'}</small>`:''}</td>`}${H.rk?'':`<td class="n">${r.rk??''}</td>`}${H.cm?'':cmCell(s,r.i)}${H.st?'':`<td>${sel([['','在籍'],['留学生','留学生'],['長期留学','長期留学'],['転出','転出'],['退学','退学']],s.st||'',`data-s="${r.i}" data-f="st"`)}</td>`}<td><button class="btn" data-a="delS" data-i="${r.i}" title="この生徒を削除">削除</button></td></tr>`}).join('')}</tbody></table></div>
  <p class="bar"><button class="btn" data-a="addS">生徒を1行追加</button><span class="sub">空欄＝欠席・対象外（分母から除外）。0点は0と入力。A/B/Cを直接入力することもできます。</span></p>`}
@@ -563,6 +564,14 @@ document.addEventListener('input',e=>{const id=e.target.dataset&&e.target.datase
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.memo)persist()});
 const noMax=()=>D.tests.filter(t=>!(t.max>0));
 const noMaxNote=()=>noMax().length?`<p class="err">満点が未入力の課題があります（計算に入りません）：${noMax().map(t=>esc(t.name)).join('、')}</p>`:'';
+/* ---- 点数を除外する理由 ---- */
+const WHY=['留学','ターム','公欠','考慮','除外'];
+const scCell=(s,t,i)=>{const v=String(s.sc[t.id]??'').trim(),w=WHY.includes(v),empty=v==='';
+ const cls=w?' word':empty&&!s.st&&!t.comp&&D.studs.some(o=>String(o.sc[t.id]??'').trim()!=='')?' blankw':!empty&&lt(t,v,s)==='?'?' badw':'';
+ const pick=(empty||w)&&!s.st&&!t.comp?`<select class="why" data-why="${i}" data-tid="${t.id}" title="除外の理由を選ぶ" aria-label="除外の理由">${['',...WHY].map(x=>`<option value="${x}"${x===v?' selected':''}>${x||'（理由なし）'}</option>`).join('')}</select>`:'';
+ return`<td><input class="sc${cls}" data-s="${i}" data-t="${t.id}"${t.comp?' readonly title="小テストタブで自動計算"':lkd(t.term)?' readonly title="ロック中"':''} value="${esc(s.sc[t.id])}">${pick||bd(lt(t,s.sc[t.id],s))}</td>`};
+document.addEventListener('change',e=>{const x=e.target,d=x.dataset;if(!d||d.why==null)return;const s=D.studs[+d.why],v=String(s.sc[d.tid]??'').trim();
+ if(v!==''&&!WHY.includes(v))return;s.sc[d.tid]=x.value;persist();R()});
 function vT(){return`${noMaxNote()}<p class="note">A線・B線は「満点に対する％」です。課題ごとに点数分布と人数を見ながら調整し、決めた理由を根拠メモに残せます。</p>
  <div class="tw"><table><thead><tr><th>課題名</th><th>観点</th><th>満点</th><th>学期</th><th>A線%</th><th>B線%</th><th>GLEのA線%</th><th>GLEのB線%</th><th>境界の点数</th><th>入力数</th><th>A / B / C</th><th>平均%（SD）</th><th>分布(0〜100%)</th><th>メモ</th><th></th></tr></thead><tbody>
  ${D.tests.map((t,i)=>{const s=stat(t),f=(n,a)=>`data-ti="${i}" data-f="${n}" ${a||''}`;
@@ -596,7 +605,7 @@ function vC(){const L=[],T=inc(),ids={};
  D.studs.forEach(s=>{if(s.id)(ids[s.id]=ids[s.id]||[]).push(s.name)});
  Object.entries(ids).filter(([,v])=>v.length>1).forEach(([k,v])=>L.push(['err',`IDが重複しています: ${k}（${v.join('・')}）`]));
  T.forEach(t=>{const o=[],bad=[],near=[];let blank=0;
-  D.studs.filter(s=>!s.st&&inF(s)).forEach(s=>{const v=s.sc[t.id],l=lt(t,v,s);if(l==null)blank++;else if(l==='?')bad.push(`${s.name}「${v}」`);
+  D.studs.filter(s=>!s.st&&inF(s)).forEach(s=>{const v=s.sc[t.id],l=lt(t,v,s);if(l==null){if(String(v??'').trim()==='')blank++}else if(l==='?')bad.push(`${s.name}「${v}」`);
    else if(num(v)){const x=+v,A=t.a*t.max/100,B=t.b*t.max/100;if(x>t.max||x<0)o.push(`${s.name} ${x}`);
     else if(x<A&&x+1>=A-1e-9)near.push(`${s.name} ${x}点→あと${+(A-x).toFixed(2)}点でA`);else if(x<B&&x+1>=B-1e-9)near.push(`${s.name} ${x}点→あと${+(B-x).toFixed(2)}点でB`)}});
   if(!D.cfg.kan[t.k-1])L.push(['err',`${t.name}: 観点の番号が不正です`]);
@@ -735,7 +744,7 @@ function nbCheck(){const t=nbTask();if(!t)return msg('① の課題を選んで�
   const line=r.filter(x=>x).join(' ');
   if(L.length!==1)return p.bad.push(line+' … 名簿で1人に決まりません');const s=L[0];
   if(nm>=0&&r[nm]&&nmz(s.name.normalize('NFKC'))!==nmz(r[nm]))return p.bad.push(line+' … 氏名が名簿（'+s.name+'）と違います');
-  if(!/^\d+(\.\d+)?$/.test(val)&&!/^[ABC]$/.test(val))return p.bad.push(line+' … 点数が数字ではありません');
+  if(!/^\d+(\.\d+)?$/.test(val)&&!/^[ABC]$/.test(val)&&!WHY.includes(val))return p.bad.push(line+' … 点数が数字ではありません');
   if(!(t.max>0))return p.bad.push(line+' … この課題の満点が未入力です');
   if(+val>t.max)return p.bad.push(line+' … 満点（'+t.max+'点）を超えています');
   if(used.has(s))return p.bad.push(line+' … 同じ生徒が2回あります');used.add(s);
@@ -784,6 +793,7 @@ function vW(){const y=years()[0],n=String((+y||2026)+1),src=Object.values(ALL.bo
  <label class="chip"><input type="checkbox" id="wlk" checked> 前の年度をロックする（参照用）</label><div class="bar"><button class="btn p" data-a="newYear">${n}年度を作る</button></div>`}
 Object.assign(V,{z:vZ,f:vF,w:vW});
 HELP.push(...[['設定','講座を設定する','講座 授業 組 出欠','z',['「設定」→「講座の設定」を開く','「講座・組・番号」の見出しを付けて貼り付ける（出欠CSVの読み込みでも自動で付く）','上の「講座」で絞り込む','保存する']],['出力','提出前の確認をする','提出 確認 もれ ブレンド','f',['上の「科目」「集計範囲」を選ぶ','「取り込み・出力」→「提出前の確認」を開く','「要確認」の項目を直す','ブレンドに書き出す']],['設定','年度を切り替える','新年度 4月 アーカイブ 過去','w',['学年末の提出を終えて保存する','「管理」→「年度の切り替え」を開く','内容を確認して「作る」を2回押す','名簿を取り込んで保存する','過去の成績は上の「年度」で切り替えて見る']]].map(([c,t,k,v,s])=>({c,t,k,v,s})));
+HELP.push({c:'成績入力',t:'空欄に除外の理由を入れる（留学・考慮など）',k:'空欄 留学 ターム 公欠 考慮 除外 欠席 オレンジ',v:'g',s:['「見る」→「成績表」を開く','除外したい生徒の空欄の右にある ▼ を押す','「留学」「ターム」「公欠」「考慮」「除外」から選ぶ（その課題は計算に入らない）','戻すときは ▼ で「（理由なし）」を選ぶ','欠席は理由ではなく、見込点（7掛け）を点数で入れる','オレンジの枠は、理由がまだ入っていない空欄','右上の表示を押して保存する']});
 Object.keys(V).forEach(k=>{if(k!=='h'&&k!=='l'){const f=V[k];V[k]=()=>qh(k)+f()}});
 function R(){recomp();KC();D.kkPer=D.kkPer||2;D.meta=D.meta||{year:'2026',grade:'高校1年',subject:'現代の国語'};const mt=D.meta;$('#ttl').textContent=[mt.grade,mt.subject].filter(Boolean).join(' ');$('#yg').textContent=mt.year?mt.year+'年度'+(yr(D)<years()[0]?'（過去の年度）':''):'';document.title=(mt.subject?mt.subject+'｜':'')+'観点別評価算出システム';const w=$('#m'),tw=w.querySelector('.tw'),p=tw?[tw.scrollLeft,tw.scrollTop]:[0,0];
  $('#term').innerHTML=TERMS.map(([k,l])=>`<option value="${k}"${k==D.term?' selected':''}>${l}</option>`).join('');
