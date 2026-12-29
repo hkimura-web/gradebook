@@ -96,7 +96,7 @@ button.chip{font:inherit;color:var(--ink);cursor:pointer}
 #upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:90;width:max-content;max-width:calc(100vw - 24px);margin:0;background:var(--pn);box-shadow:0 6px 20px rgba(0,0,0,.25)}body:has(#upd:not([hidden])) #unpick{bottom:calc(80px + env(safe-area-inset-bottom,0px))}@media print{#upd{display:none}}
 #upd{gap:20px;background:#e8710a;color:#fff;border:3px solid #fff;border-radius:14px;padding:16px 24px;font-size:20px;box-shadow:0 0 0 3px #e8710a,0 10px 30px rgba(0,0,0,.35)}#upd .btn{background:#fff;color:#9a4700;border:0;font-size:18px;font-weight:700;padding:10px 22px;white-space:nowrap}body:has(#upd:not([hidden])) #unpick{bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 th,td,td.n,th.fx,tr.gh th.fx{text-align:center}.sc{text-align:center}td.cm,td.pc{text-align:left}
-td.cm .pc{color:var(--ink)}tr.out td.cm .pc{color:inherit}td.cm input.memo{color:var(--ink)}tr.out td.cm input.memo{color:inherit}
+td.cm .pc{color:var(--ink);font-size:13px}tr.out td.cm .pc{color:inherit}td.cm input.memo{color:var(--ink)}tr.out td.cm input.memo{color:inherit}
 .chip,.chip b,.btn,th{word-break:keep-all}label.chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .card label.chip{justify-content:flex-start}
 #done{position:fixed;inset:0;z-index:100;background:rgba(10,18,30,.45);display:flex;align-items:center;justify-content:center;padding:16px;cursor:pointer}#done[hidden]{display:none}
@@ -337,7 +337,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-29 m（備考の文字の大きさを元に戻す）';
+const VER='2026-12-29 n（前の学期の備考をほんの少し大きく）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
