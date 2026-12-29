@@ -251,7 +251,7 @@ function vB(){const BL=D.bl||[],L=all().filter(r=>inF(r.s)),t=curQ();
  <p class="sub" style="margin:6px 0 2px">評価ノート</p><textarea id="tsn" class="cpbox" style="display:block" placeholder="ここに貼り付けます"></textarea>
  <p class="sub" style="margin:6px 0 2px">評価シート（任意）</p><textarea id="tss" class="cpbox" style="display:block" placeholder="ここに貼り付けます（任意）"></textarea>
  <div class="bar" style="margin:6px 0 0"><button class="btn p" data-a="impSheet">点数を取り込む</button></div></div>
- <div class="card" style="margin-top:8px"><b>③ 学期ごとの素点：「学期・組・番号・素点」のCSVから入れる</b><p class="sub" style="margin:4px 0">見出しが「学期,組,番号,氏名,素点,欠席」のCSVを読み込みます。ファイルにある学期の素点は、いったん全員分を消してから、入れ直します。ほかの学期は、変わりません。組と番号で生徒を探し、名前も確認します。</p><div class="bar" style="margin:4px 0"><button class="btn p" data-a="impSd">素点CSVを読み込む</button><label>素点を消す ${sel([['','学期を選ぶ'],['1','1学期'],['2','2学期'],['3','3学期']],D.clrT||'','data-clrt="1"')}</label><button class="btn" data-a="clrSd">選んだ学期の素点を消す</button></div></div>
+ <div class="card" style="margin-top:8px"><b>③ 学期ごとの素点：「学期・組・番号・素点」のCSVから入れる</b><p class="sub" style="margin:4px 0">㋐で、全員の名簿と今の素点が入ったCSVを保存します。「素点」の列（欠席した生徒は「欠席」に 1）を入れて、㋑で読み込みます。学期は、上の「集計範囲」で選びます。ファイルにある学期の素点は、いったん全員分を消してから、入れ直します。ほかの学期は、変わりません。組と番号で生徒を探し、名前も確認します。</p><div class="bar" style="margin:4px 0"><button class="btn p" data-sdtpl="1">㋐ 入力用CSVを保存（${D.term}学期）</button><button class="btn p" data-a="impSd">㋑ 素点CSVを読み込む</button><label>素点を消す ${sel([['','学期を選ぶ'],['1','1学期'],['2','2学期'],['3','3学期']],D.clrT||'','data-clrt="1"')}</label><button class="btn" data-a="clrSd">選んだ学期の素点を消す</button></div></div>
  <h2>1. 採点ナビCSVを取り込む</h2>
  <div class="bar"><label>取り込む学期 ${sel([['','選んでください'],['1','1学期'],['2','2学期'],['3','3学期']],D.nvT||'','data-nvt="1"')}</label><label>知識の合計の入力先 ${sel(kl,kv,'data-c="nvkK"')}</label><label>思考の合計の入力先 ${sel(tl,D.nvk||'','data-c="nvk"')}</label><button class="btn p" data-a="impN">採点ナビCSVを読み込む</button></div>
  <p class="sub">合計得点は、ブレンドの素点になります。ナビにいない生徒は、同じクラスのファイルがあるときだけ「欠席」にします。複数のクラスは、1ファイルずつ読み込んでください。</p>
@@ -333,7 +333,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-29 a（？の印を控えめに）';
+const VER='2026-12-29 b（素点の入力用CSVを保存できるように）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -462,6 +462,10 @@ const A2={
   else{nb=JSON.parse(JSON.stringify(D));nb.meta={...nb.meta,subject:nm,grade:gr||nb.meta.grade,gle:/中/.test(gr)?[]:isJHS()?['6']:nb.meta.gle};nb.lock={};nb.todo={};nb.bl=[];nb.demo=false;nb.dv=5;nb.qsel='';nb.nvk='';nb.nvkK='';nb.warn=false;nb.kwarn=false;
    nb.studs=mode==='all'?nb.studs.map(s=>({id:s.id,cls:s.cls,name:s.name,st:s.st||'',sp:s.sp,sc:{},sd:{},fa:{}})):[]}
   const id='b'+Date.now().toString(36);ALL.books[id]=nb;ALL.cur=id;D=nb;NEWGR=null;persist();R();msg(`科目「${nm}」を追加しました。「課題と基準」と「評価ルール」で、課題・基準・重みを設定してください。`)}};
+/* 素点の入力用CSV：読み込むと学期の素点が入れ直されるので、全員と今の値を入れておく */
+document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-sdtpl]')))return;if(noRoster())return;const t=D.term;
+ const L=[...D.studs].sort((a,b)=>String(a.cls).localeCompare(String(b.cls),'ja',{numeric:true})||Number(noOf(a))-Number(noOf(b)));
+ dl(`素点入力_${(D.meta||{}).subject||''}_${t}学期.csv`,toCSV([['学期','組','番号','氏名','素点','欠席'],...L.map(s=>[t,s.cls,noOf(s),s.name,(s.sd&&s.sd[t])??'',s.fa&&s.fa[t]?1:''])]))});
 function impSd(texts){if(noRoster())return;const rows=parseCSV(texts[0]||'').filter(r=>r.some(x=>x.trim()!==''));if(!rows.length)return msg('ファイルが空です。');
  const H=rows[0].map(x=>x.trim()),ix=n=>H.indexOf(n),iT=ix('学期'),iC=ix('組'),iN=ix('番号'),iM=ix('氏名'),iP=ix('素点'),iF=ix('欠席');
  if(iT<0||iC<0||iN<0||iP<0)return msg('素点CSVの形式が違います。見出しに「学期」「組」「番号」「素点」が必要です。');
@@ -627,7 +631,7 @@ const HELP=`
 取り込み|最初に名簿を入れる・生徒を追加する（ブレンド）|CSV 取込 名簿 転入 生徒 追加 ひな形|b|ブレンドからクラスの成績入力CSVをダウンロードする（名前は変えない）;同じ番号に別の生徒がいないか「成績表」で確認する;「取り込み・出力」→「取り込み・ブレンド出力」を開く;「ブレンドのCSVから名簿を作る」を押してファイルを選ぶ;追加された生徒を確認して保存する
 取り込み|生徒を1人、手で追加する|生徒 追加 名簿 1行|g|「見る」→「成績表」を開く;「生徒を1行追加」を押す;組・ID・名前をブレンドと同じに入れる;保存する
 取り込み|スプレッドシートから点数を貼り付ける|コピー 貼り付け 評価ノート 取込|b|「取り込み・出力」→「取り込み・ブレンド出力」を開く;「評価ノート」の「通し番号」の見出し行から最後の行までコピーする;「②」の枠に貼り付ける（ABCを直接入力した列があれば「評価シート」の同じ範囲も2つ目の枠へ）;「点数を取り込む」を押す;何人かの点数を元の表と見比べて保存する
-取り込み|素点をCSVで入れる|定期テスト 素点 CSV 取込|b|1行目が「学期,組,番号,氏名,素点,欠席」のCSVを用意する;「取り込み・ブレンド出力」の「素点CSVを読み込む」を押す（その学期の素点は全員分入れ直される）;「素点表」で確認して保存する
+取り込み|素点をCSVで入れる|定期テスト 素点 CSV 取込|b|上の「科目」と「集計範囲」（学期）を選ぶ;「取り込み・出力」→「取り込み・ブレンド出力」を開き、③の「入力用CSVを保存」を押す;CSVをExcelやスプレッドシートで開き、「素点」の列に点数を貼り付ける（組と番号の並びが合うか確認する。欠席は「欠席」の列に1）;CSV形式で保存する（列の見出しは変えない）;「素点CSVを読み込む」を押す（その学期の素点は全員分入れ直されるので、行は消さない）;「素点表」で確認して保存する
 取り込み|採点ナビのCSVを取り込む|採点ナビ CSV 取込 定期テスト|b|バックアップを保存する;「取り込み・ブレンド出力」を開く;取り込む学期と、知識・思考の合計の入力先を選ぶ;「採点ナビCSVを読み込む」を押す（複数クラスは1ファイルずつ）;点数を確認して保存する
 取り込み|小テストを取り込む・入力する|漢字 小テスト 回 CSV|q|「取り込み・出力」→「小テスト」を開く;必要なら「回を追加」を押す;「入力用CSVを保存」で作った表に点を入れる;「小テストCSVを読み込む」を押すか、画面に直接入力する;保存する
 取り込み|合成課題を作る|合成 小テスト 定期 100点|q|「取り込み・出力」→「小テスト」を開く;「合成課題を作る」を押す;名前・元にする課題・配点を設定する;「成績表」で点数を確認して保存する
@@ -975,7 +979,7 @@ A.newYear=async()=>{if(Date.now()-yArm>8000){yArm=Date.now();return msg('新し�
 /* ---- 「？」の説明（画面|見出しの先頭|題|説明;説明）。見出しが空なら画面の上に出す ---- */
 const TIPS=`b|① 名簿|① 名簿とひな形|ブレンドの「成績入力CSV」から、生徒の名簿とひな形を作ります。;最初に1回と、生徒が増えたときに使います。;ファイル名から組を読むので、名前は変えないでください。
 b|② 課題ごと|② 課題ごとの点数（移行用）|入るのは素点ではなく、課題ごとの点数（漢字テスト、期末の観点別、提出物など）です。この点数から観点別のABCと評定が計算されます。;今まで使っていたスプレッドシートから、最初に移すための欄です。;「名前」の右の列から順にアプリの課題へ入ります。順番が違うと、ずれて入ります。;テストを1つ追加するだけなら「点数の一括入力」が安全です。;間違えたら「読み込み前に戻す」で取り消せます。
-b|③ 学期ごと|③ 素点のCSV|定期テストの素点を入れます。素点は記録とブレンド提出用で、評定の計算には使いません。;見出しは「学期,組,番号,氏名,素点,欠席」です。;ファイルにある学期の素点は、全員分を消してから入れ直します。
+b|③ 学期ごと|③ 素点のCSV|定期テストの素点を入れます。素点は記録とブレンド提出用で、評定の計算には使いません。;「入力用CSVを保存」で名簿入りのひな形が作れます。;ファイルにある学期の素点は、全員分を消してから入れ直します。
 b|1. 採点ナビ|1. 採点ナビCSV|合計得点は素点になります。知識・思考の合計は、選んだ課題に入ります。;先に学期と入力先を選んでから読み込みます。
 b|2. ブレンド|2. ブレンドのひな形CSV|先に、提出する学期のブレンドのCSV（成績入力）を読み込みます。;そのあと「書き出す」を押すと、同じ形に成績が入ったCSVができます。
 b|3. 素点|3. 素点・欠席・評価不能|素点を手で直し、欠席や評価不能を指定する欄です。;「欠席」はブレンドに欠席として出ます。「評価不能」は観点と評定が空欄になり、評定保留になります。;当てはまる生徒がいなければ、何もしなくて大丈夫です。
