@@ -339,7 +339,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-29 s（理由のない空欄の色を薄いグレーに）';
+const VER='2026-12-29 u（削除の前にすべて確認）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -998,6 +998,16 @@ A.delT=b=>{const tt=D.tests[+b.dataset.i];if(!tt)return;if(lkd(tt.term))return l
  const n=D.studs.filter(s=>String(s.sc[tt.id]??'')!=='').length;
  askSet('本当に削除しますか？','削除する',()=>delTask(b));
  $('#askt').textContent=`${tt.term}学期「${tt.name}」を削除します。`+(n?`${n}人分の点数が入っています。`:'点数はまだ入っていません。');$('#ask').hidden=false};
+const delStud=A.delS;
+A.delS=b=>{if(anyLk())return delStud(b);const s=D.studs[+b.dataset.i];if(!s)return;
+ askSet('本当に削除しますか？','削除する',()=>delStud(b));
+ $('#askt').textContent=`${s.cls?s.cls+'組 ':''}${s.name||'（名前なし）'}（${s.id||'IDなし'}）を削除します。この科目の点数・備考も消えます。`;$('#ask').hidden=false};
+const delRound=A.delQc;
+A.delQc=()=>{const q=curQ();if(!q||q.comp.dates.length<2)return msg('回が1つだけのため、削除できません。');const j=q.comp.dates.length-1,n=D.studs.filter(s=>{const v=((s.q||{})[q.id]||[])[j];return String(v??'')!==''}).length;
+ askSet('本当に削除しますか？','削除する',()=>delRound());$('#askt').textContent=`「${q.name}」の最後の回（${q.comp.dates[j]}）を削除します。`+(n?`${n}人分の点数が入っています。`:'点数はまだ入っていません。');$('#ask').hidden=false};
+const clrSaiten=A.clrSd;
+A.clrSd=()=>{const k=+(D.clrT||0);if(!k||lkd(k))return clrSaiten();
+ askSet('本当に削除しますか？','削除する',()=>{LKARM['c'+k]=Date.now();clrSaiten()});$('#askt').textContent=`${k}学期の素点と欠席の記録を、全員分消します。`;$('#ask').hidden=false};
 A.kzApply=()=>{const t=$('#kzx').value,R0=parseCSV(t,t.includes('\t')?'\t':',').map(r=>r.map(x=>NF(x).trim())).filter(r=>r.some(x=>x));
  const hi=R0.findIndex(r=>r.includes('講座')),H=R0[hi]||[],z=H.indexOf('講座'),c=H.indexOf('組'),n=H.findIndex(x=>/^(番号|番|出席番号)$/.test(x)),m=H.findIndex(x=>/^(氏名|名前|生徒名)$/.test(x));
  if(hi<0||((c<0||n<0)&&m<0))return msg('見出しが足りません。「講座・組・番号」を付けて貼り付けてください。');
