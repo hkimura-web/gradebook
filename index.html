@@ -335,7 +335,7 @@ function vP(){const R=repCopy(),tn=['1学期','2学期','学年末'][R.term-1],f
  <textarea id="cpbox" class="cpbox" readonly style="display:none"></textarea>`}
 function repCopy(){const R=repData(),it=R.items;CP.rp0=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj].join('\t')).join('\n');CP.rp1=it.map(x=>x.reason).join('\n');CP.rp2=it.map(x=>[x.units,x.rm].join('\t')).join('\n');CP.rp3=it.map(x=>[x.g,x.cls,x.no,x.name,x.subj,x.reason,'',x.units,x.rm].join('\t')).join('\n');
  CPH.rp1=hTable(it.map(x=>[[x.reason,2]]));CPH.rp3=hTable(it.map(x=>[[x.g],[x.cls],[x.no],[x.name],[x.subj],[x.reason,2],[x.units],[x.rm]]));return R}
-const VER='2026-12-29 i（課題を削除する前に確認）';
+const VER='2026-12-29 j（課題名の欄を少し短く）';
 const GHK='kanten_gh';
 const ghc=()=>{let o={};try{o=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}const r={...o};if(!r.branch)r.branch='main';if(!r.path)r.path='data/kanten.json';return r};
 const ghRaw=()=>{try{return JSON.parse(localStorage.getItem(GHK))||{}}catch(e){return{}}};
@@ -564,7 +564,7 @@ const noMaxNote=()=>noMax().length?`<p class="err">満点が未入力の課題�
 function vT(){return`${noMaxNote()}<p class="note">A線・B線は「満点に対する％」です。課題ごとに点数分布と人数を見ながら調整し、決めた理由を根拠メモに残せます。</p>
  <div class="tw"><table><thead><tr><th>課題名</th><th>観点</th><th>満点</th><th>学期</th><th>A線%</th><th>B線%</th><th>GLEのA線%</th><th>GLEのB線%</th><th>境界の点数</th><th>入力数</th><th>A / B / C</th><th>平均%（SD）</th><th>分布(0〜100%)</th><th>メモ</th><th></th></tr></thead><tbody>
  ${D.tests.map((t,i)=>{const s=stat(t),f=(n,a)=>`data-ti="${i}" data-f="${n}" ${a||''}`;
- return`<tr data-tid="${t.id}"${t.id===MEMO?' class="memosel"':''}><td><input class="nm" style="width:11em" ${f('name')} value="${esc(t.name)}"></td>
+ return`<tr data-tid="${t.id}"${t.id===MEMO?' class="memosel"':''}><td><input class="nm" style="width:9em" title="${esc(t.name)}" ${f('name')} value="${esc(t.name)}"></td>
  <td>${sel(D.cfg.kan.map((k,j)=>[j+1,(j+1)+' '+k.n.slice(0,5)]),t.k,f('k','data-n=1')).replace('<select','<select class="kan kan'+t.k+'"')}</td>
  <td><input class="w2${t.max>0?'':' need'}" ${f('max','data-n=1')} value="${t.max}"${t.max>0?'':' placeholder="必須"'}></td>
  <td>${sel([[1,'1学期'],[2,'2学期'],[3,'3学期']],t.term,f('term','data-n=1'))}</td>
